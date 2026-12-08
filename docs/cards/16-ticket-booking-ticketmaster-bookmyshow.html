@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ticket Booking (Ticketmaster / BookMyShow) - System Design Cue Cards</title><link rel="stylesheet" href="../assets/style.css"></head><body>
+<div class="site-head"><a class="brand" href="../index.html">System Design Cue Cards</a><span class="sp"></span>
+<a class="btn alt" href="../guide.html">RED vs USE guide</a><a class="btn" href="../system-design-cue-cards.pdf">Download PDF</a></div>
+
+<section class="page">
+  <header><div class="num">16</div><div><h1>Ticket Booking (Ticketmaster / BookMyShow)</h1>
+  <div class="sub">Strong consistency on seats: hold with timeout, then pay, then confirm. No double booking.</div></div></header>
+  <div class="top">
+    <div class="diagram"><svg viewBox="0 0 872 260" xmlns="http://www.w3.org/2000/svg" class="dg">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#DB2777"/></marker></defs>
+<polyline points="141.0,108.0 191.0,108.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="311.9,85.0 380.1,57.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="321.0,121.4 371.0,131.6" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="501.0,126.3 551.0,111.9" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="501.0,163.7 551.0,178.1" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="501.0,145.0 731.0,145.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="681.0,207.5 731.0,215.7" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<rect x="14" y="88" width="124" height="40" rx="7" fill="#EEF2F7" stroke="#64748B" stroke-width="1.4"/>
+<text x="76.0" y="112.0" class="nl" fill="#1E293B">Client</text>
+<rect x="194.0" y="88" width="124" height="40" rx="7" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.4"/>
+<text x="256.0" y="106.0" class="nl" fill="#0C4A6E">API GW</text>
+<text x="256.0" y="118.0" class="nl" fill="#0C4A6E">+ waiting room</text>
+<rect x="374.0" y="14" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="436.0" y="32.0" class="nl" fill="#3B0764">Event / show</text>
+<text x="436.0" y="44.0" class="nl" fill="#3B0764">service</text>
+<rect x="374.0" y="125.0" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="436.0" y="149.0" class="nl" fill="#3B0764">Booking service</text>
+<rect x="554.0" y="73.2" width="124" height="40" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="1.4"/>
+<text x="616.0" y="91.2" class="nl" fill="#78350F">Seat holds</text>
+<text x="616.0" y="103.2" class="nl" fill="#78350F">(Redis TTL 10 min)</text>
+<rect x="554.0" y="176.8" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="616.0" y="194.8" class="nl" fill="#14532D">Booking DB</text>
+<text x="616.0" y="206.8" class="nl" fill="#14532D">(SQL, ACID)</text>
+<rect x="734.0" y="125.0" width="124" height="40" rx="7" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.4"/>
+<text x="796.0" y="149.0" class="nl" fill="#334155">Payment service</text>
+<rect x="734.0" y="206.4" width="124" height="40" rx="2" fill="#FCE7F3" stroke="#DB2777" stroke-width="1.4"/>
+<line x1="854.0" y1="210.4" x2="854.0" y2="242.4" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<line x1="850.0" y1="210.4" x2="850.0" y2="242.4" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<text x="796.0" y="230.4" class="nl" fill="#831843">Notify / ticket</text>
+<rect x="327.4" y="64.0" width="37.2" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="346.0" y="74.0" class="el" fill="#475569">browse</text>
+<rect x="332.6" y="119.5" width="26.8" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="346.0" y="129.5" class="el" fill="#475569">book</text>
+<rect x="497.0" y="99.1" width="58.0" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="526.0" y="109.1" class="el" fill="#475569">hold seats</text>
+<rect x="504.8" y="150.9" width="42.4" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="526.0" y="160.9" class="el" fill="#475569">confirm</text>
+</svg><div class="legend"><span class="lg"><i style="background:#EEF2F7;border-color:#64748B"></i>Client</span><span class="lg"><i style="background:#E0F2FE;border-color:#0284C7"></i>Edge / LB / gateway</span><span class="lg"><i style="background:#EDE9FE;border-color:#7C3AED"></i>Service</span><span class="lg"><i style="background:#FEF3C7;border-color:#D97706"></i>Cache</span><span class="lg"><i style="background:#DCFCE7;border-color:#16A34A"></i>Database / store</span><span class="lg"><i style="background:#FCE7F3;border-color:#DB2777"></i>Queue / stream</span><span class="lg"><i style="background:#F1F5F9;border-color:#94A3B8"></i>External</span><span class="lg"><b style="color:#DB2777">- - &gt;</b> async</span></div></div>
+  </div>
+  
+  <div class="bottom">
+    <div class="col flows"><h2>Flows to remember</h2><div class="flow"><b>Book seats</b><ol><li>User selects seats; service holds them (status = HELD, TTL).</li><li>User pays within the timeout.</li><li>Payment OK: in one transaction set seats BOOKED.</li><li>Timeout or fail: release seats; next user in waiting list gets them.</li></ol></div></div>
+    <div class="col notes"><h2>Key notes</h2><ul><li>Use DB transaction + row lock, or a unique constraint on (show, seat).</li><li>Optimistic locking (version column) when contention is low.</li><li>Virtual waiting room protects the system at hot sales.</li><li>Idempotency key on booking and payment.</li><li>Read paths (browse) cache heavily; write path is strict.</li></ul></div>
+    <div class="col red"><h2>RED &middot; services</h2><div class="hint">Rate · Errors · Duration</div><ul><li>Booking attempts/s; success rate.</li><li>Errors: seat already taken, payment failed.</li><li>Booking latency p99.</li></ul></div>
+    <div class="col use"><h2>USE &middot; resources</h2><div class="hint">Utilization · Saturation · Errors</div><ul><li>Held seats count; hold expiry rate.</li><li>DB lock waits and deadlocks.</li><li>Waiting room queue length.</li><li>Payment provider latency.</li></ul></div>
+    <div class="col logs"><h2>Logs &amp; alerts</h2><ul><li>Log booking ID, show, seats, state changes.</li><li>Alert: double booking detected (must be 0).</li><li>Alert: deadlocks > 0.</li><li>Business: conversion hold to booked.</li></ul></div>
+  </div>
+  <footer>System Design Cue Cards &middot; Ticket Booking (Ticketmaster / BookMyShow) <span>18</span></footer>
+</section><div class="nav"><a class="btn alt" href="15-ride-hailing-uber.html">&larr; Ride Hailing (Uber)</a><a class="btn alt" href="17-nearby-friends.html">Nearby Friends &rarr;</a></div>
+<div class="foot">Personal study notes. Diagrams and text are simplified for revision; check details before you rely on them. Licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</div>
+</body></html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock Exchange - System Design Cue Cards</title><link rel="stylesheet" href="../assets/style.css"></head><body>
+<div class="site-head"><a class="brand" href="../index.html">System Design Cue Cards</a><span class="sp"></span>
+<a class="btn alt" href="../guide.html">RED vs USE guide</a><a class="btn" href="../system-design-cue-cards.pdf">Download PDF</a></div>
+
+<section class="page">
+  <header><div class="num">28</div><div><h1>Stock Exchange</h1>
+  <div class="sub">Sequencer orders all events; one in-memory matching engine per symbol; event sourcing; microsecond latency.</div></div></header>
+  <div class="top">
+    <div class="diagram"><svg viewBox="0 0 977 260" xmlns="http://www.w3.org/2000/svg" class="dg">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#DB2777"/></marker></defs>
+<polyline points="141.0,108.0 176.0,108.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="306.0,108.0 341.0,108.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="471.0,87.6 506.0,76.6" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="636.0,76.6 671.0,87.6" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="671.9,131.0 635.1,144.2" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="506.9,144.2 470.1,131.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="801.0,108.0 836.0,108.0" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<polyline points="506.9,190.2 470.1,203.4" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<polyline points="775.4,131.0 861.6,181.2" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<rect x="14" y="88" width="124" height="40" rx="7" fill="#EEF2F7" stroke="#64748B" stroke-width="1.4"/>
+<text x="76.0" y="106.0" class="nl" fill="#1E293B">Brokers</text>
+<text x="76.0" y="118.0" class="nl" fill="#1E293B">(FIX)</text>
+<rect x="179.0" y="88" width="124" height="40" rx="7" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.4"/>
+<text x="241.0" y="106.0" class="nl" fill="#0C4A6E">Client gateway</text>
+<text x="241.0" y="118.0" class="nl" fill="#0C4A6E">(auth, rate limit)</text>
+<rect x="344.0" y="88" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="406.0" y="106.0" class="nl" fill="#3B0764">Order manager</text>
+<text x="406.0" y="118.0" class="nl" fill="#3B0764">+ risk checks</text>
+<rect x="509.0" y="36.2" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="571.0" y="54.2" class="nl" fill="#3B0764">Sequencer</text>
+<text x="571.0" y="66.2" class="nl" fill="#3B0764">(in)</text>
+<rect x="674.0" y="88" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="736.0" y="106.0" class="nl" fill="#3B0764">Matching engine</text>
+<text x="736.0" y="118.0" class="nl" fill="#3B0764">(order book)</text>
+<rect x="509.0" y="147.20000000000002" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="571.0" y="165.2" class="nl" fill="#3B0764">Sequencer</text>
+<text x="571.0" y="177.2" class="nl" fill="#3B0764">(out)</text>
+<rect x="839.0" y="88" width="124" height="40" rx="7" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.4"/>
+<text x="901.0" y="106.0" class="nl" fill="#0C4A6E">Market data</text>
+<text x="901.0" y="118.0" class="nl" fill="#0C4A6E">publisher</text>
+<rect x="344.0" y="206.4" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="406.0" y="224.4" class="nl" fill="#14532D">Reporter</text>
+<text x="406.0" y="236.4" class="nl" fill="#14532D">(trades DB)</text>
+<rect x="839.0" y="184.2" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="901.0" y="202.2" class="nl" fill="#14532D">Event store</text>
+<text x="901.0" y="214.2" class="nl" fill="#14532D">(mmap)</text>
+<rect x="142.5" y="88.0" width="32.0" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="158.5" y="98.0" class="el" fill="#475569">order</text>
+<rect x="464.7" y="62.1" width="47.6" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="488.5" y="72.1" class="el" fill="#475569">sequence</text>
+<rect x="637.5" y="117.6" width="32.0" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="653.5" y="127.6" class="el" fill="#475569">fills</text>
+<rect x="456.9" y="117.6" width="63.2" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="488.5" y="127.6" class="el" fill="#475569">exec report</text>
+</svg><div class="legend"><span class="lg"><i style="background:#EEF2F7;border-color:#64748B"></i>Client</span><span class="lg"><i style="background:#E0F2FE;border-color:#0284C7"></i>Edge / LB / gateway</span><span class="lg"><i style="background:#EDE9FE;border-color:#7C3AED"></i>Service</span><span class="lg"><i style="background:#FEF3C7;border-color:#D97706"></i>Cache</span><span class="lg"><i style="background:#DCFCE7;border-color:#16A34A"></i>Database / store</span><span class="lg"><i style="background:#FCE7F3;border-color:#DB2777"></i>Queue / stream</span><span class="lg"><i style="background:#F1F5F9;border-color:#94A3B8"></i>External</span><span class="lg"><b style="color:#DB2777">- - &gt;</b> async</span></div></div>
+  </div>
+  
+  <div class="bottom">
+    <div class="col flows"><h2>Flows to remember</h2><div class="flow"><b>Trading path (critical)</b><ol><li>Gateway checks auth + rate limit.</li><li>Order manager: risk check, wallet balance.</li><li>Sequencer adds sequence ID.</li><li>Matching engine matches against order book (price-time priority).</li><li>Fills sequenced out; reports to broker.</li></ol></div><div class="flow"><b>Market data</b><ol><li>Build candlesticks and order-book depth from fills; publish to subscribers.</li></ol></div></div>
+    <div class="col notes"><h2>Key notes</h2><ul><li>Critical path on one server, in memory; mmap for messaging; no network hops.</li><li>Deterministic engine: replay events to rebuild state.</li><li>Hot-warm failover: warm engine replays the same events.</li><li>Fairness: same latency to all brokers (co-location rules).</li><li>Order book: price levels as doubly linked lists + map.</li></ul></div>
+    <div class="col red"><h2>RED &middot; services</h2><div class="hint">Rate · Errors · Duration</div><ul><li>Orders/s; fills/s.</li><li>Rejects (risk, invalid) vs system errors.</li><li>Order-to-ack latency p99 / p99.9 (microseconds).</li></ul></div>
+    <div class="col use"><h2>USE &middot; resources</h2><div class="hint">Utilization · Saturation · Errors</div><ul><li>CPU core pinning; queue length between stages.</li><li>GC pauses (must be ~0).</li><li>Event store write rate.</li><li>Market data fan-out bandwidth.</li></ul></div>
+    <div class="col logs"><h2>Logs &amp; alerts</h2><ul><li>Event log = audit trail (regulators).</li><li>Alert: latency jitter p99.9 > target.</li><li>Alert: sequence gap detected.</li><li>Alert: failover heartbeat lost.</li></ul></div>
+  </div>
+  <footer>System Design Cue Cards &middot; Stock Exchange <span>30</span></footer>
+</section><div class="nav"><a class="btn alt" href="27-digital-wallet.html">&larr; Digital Wallet</a><a class="btn alt" href="29-collaborative-editor-google-docs.html">Collaborative Editor (Google Docs) &rarr;</a></div>
+<div class="foot">Personal study notes. Diagrams and text are simplified for revision; check details before you rely on them. Licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</div>
+</body></html>

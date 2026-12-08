@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment System - System Design Cue Cards</title><link rel="stylesheet" href="../assets/style.css"></head><body>
+<div class="site-head"><a class="brand" href="../index.html">System Design Cue Cards</a><span class="sp"></span>
+<a class="btn alt" href="../guide.html">RED vs USE guide</a><a class="btn" href="../system-design-cue-cards.pdf">Download PDF</a></div>
+
+<section class="page">
+  <header><div class="num">26</div><div><h1>Payment System</h1>
+  <div class="sub">Pay-in via PSP with idempotency; double-entry ledger; retries + DLQ; daily reconciliation.</div></div></header>
+  <div class="top">
+    <div class="diagram"><svg viewBox="0 0 872 246" xmlns="http://www.w3.org/2000/svg" class="dg">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#DB2777"/></marker></defs>
+<polyline points="141.0,108.0 191.0,108.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="256.0,131.0 256.0,188.6" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="311.9,85.0 380.1,57.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="501.0,34.0 551.0,34.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="551.0,47.4 321.0,94.6" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<polyline points="491.9,57.0 560.1,85.0" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<polyline points="311.9,131.0 380.1,159.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="321.0,121.4 551.0,168.6" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="740.1,85.0 671.9,57.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="731.0,121.4 501.0,168.6" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<rect x="14" y="88" width="124" height="40" rx="7" fill="#EEF2F7" stroke="#64748B" stroke-width="1.4"/>
+<text x="76.0" y="106.0" class="nl" fill="#1E293B">Client</text>
+<text x="76.0" y="118.0" class="nl" fill="#1E293B">(checkout)</text>
+<rect x="194.0" y="88" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="256.0" y="112.0" class="nl" fill="#3B0764">Payment service</text>
+<rect x="374.0" y="14" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="436.0" y="32.0" class="nl" fill="#3B0764">Payment</text>
+<text x="436.0" y="44.0" class="nl" fill="#3B0764">executor</text>
+<rect x="554.0" y="14" width="124" height="40" rx="7" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.4"/>
+<text x="616.0" y="32.0" class="nl" fill="#334155">PSP</text>
+<text x="616.0" y="44.0" class="nl" fill="#334155">(Stripe / bank)</text>
+<rect x="374.0" y="162" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="436.0" y="180.0" class="nl" fill="#14532D">Ledger</text>
+<text x="436.0" y="192.0" class="nl" fill="#14532D">(double entry)</text>
+<rect x="554.0" y="162" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="616.0" y="180.0" class="nl" fill="#14532D">Wallet</text>
+<text x="616.0" y="192.0" class="nl" fill="#14532D">(merchant)</text>
+<rect x="194.0" y="191.6" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="256.0" y="209.6" class="nl" fill="#14532D">Payment DB</text>
+<text x="256.0" y="221.6" class="nl" fill="#14532D">(states)</text>
+<rect x="554.0" y="88" width="124" height="40" rx="2" fill="#FCE7F3" stroke="#DB2777" stroke-width="1.4"/>
+<line x1="674.0" y1="92" x2="674.0" y2="124" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<line x1="670.0" y1="92" x2="670.0" y2="124" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<text x="616.0" y="106.0" class="nl" fill="#831843">Retry queue</text>
+<text x="616.0" y="118.0" class="nl" fill="#831843">+ DLQ</text>
+<rect x="734.0" y="88" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="796.0" y="106.0" class="nl" fill="#3B0764">Reconciliation</text>
+<text x="796.0" y="118.0" class="nl" fill="#3B0764">(daily file)</text>
+<rect x="155.2" y="101.0" width="21.6" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="166.0" y="111.0" class="el" fill="#475569">pay</text>
+<rect x="414.8" y="64.0" width="42.4" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="436.0" y="74.0" class="el" fill="#DB2777">webhook</text>
+<rect x="512.6" y="64.0" width="26.8" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="526.0" y="74.0" class="el" fill="#DB2777">fail</text>
+<rect x="664.0" y="51.0" width="84.0" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="706.0" y="61.0" class="el" fill="#475569">settlement file</text>
+<rect x="594.8" y="138.0" width="42.4" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="616.0" y="148.0" class="el" fill="#475569">compare</text>
+</svg><div class="legend"><span class="lg"><i style="background:#EEF2F7;border-color:#64748B"></i>Client</span><span class="lg"><i style="background:#E0F2FE;border-color:#0284C7"></i>Edge / LB / gateway</span><span class="lg"><i style="background:#EDE9FE;border-color:#7C3AED"></i>Service</span><span class="lg"><i style="background:#FEF3C7;border-color:#D97706"></i>Cache</span><span class="lg"><i style="background:#DCFCE7;border-color:#16A34A"></i>Database / store</span><span class="lg"><i style="background:#FCE7F3;border-color:#DB2777"></i>Queue / stream</span><span class="lg"><i style="background:#F1F5F9;border-color:#94A3B8"></i>External</span><span class="lg"><b style="color:#DB2777">- - &gt;</b> async</span></div></div>
+  </div>
+  
+  <div class="bottom">
+    <div class="col flows"><h2>Flows to remember</h2><div class="flow"><b>Pay-in</b><ol><li>Create payment order with idempotency key (status NOT_STARTED).</li><li>Executor calls PSP (hosted page: card data never touches us).</li><li>PSP result via webhook; update status.</li><li>On success: update wallet and ledger (debit + credit).</li></ol></div><div class="flow"><b>Safety</b><ol><li>Retry with backoff; non-retryable to DLQ.</li><li>Daily: compare PSP settlement file with ledger; fix differences.</li></ol></div></div>
+    <div class="col notes"><h2>Key notes</h2><ul><li>Exactly-once = at-least-once retry + idempotency on server.</li><li>Ledger is append-only; sum of debits = sum of credits.</li><li>Store money as integer minor units (cents); never float.</li><li>Async with webhooks; timeouts check status (do not double charge).</li><li>PCI DSS: tokenize cards; use PSP hosted pages.</li></ul></div>
+    <div class="col red"><h2>RED &middot; services</h2><div class="hint">Rate · Errors · Duration</div><ul><li>Payments/s; success rate by PSP and method.</li><li>Errors: declines vs system errors (separate).</li><li>Payment latency p99.</li></ul></div>
+    <div class="col use"><h2>USE &middot; resources</h2><div class="hint">Utilization · Saturation · Errors</div><ul><li>Retry queue depth; DLQ size.</li><li>Pending payments older than N min.</li><li>PSP latency and rate limits.</li><li>DB lock waits.</li></ul></div>
+    <div class="col logs"><h2>Logs &amp; alerts</h2><ul><li>Log payment ID, idempotency key, state, PSP code (no card data).</li><li>Alert: reconciliation mismatch > 0.</li><li>Alert: success rate drop > 2%.</li><li>Audit log of every state change.</li></ul></div>
+  </div>
+  <footer>System Design Cue Cards &middot; Payment System <span>28</span></footer>
+</section><div class="nav"><a class="btn alt" href="25-real-time-gaming-leaderboard.html">&larr; Real-time Gaming Leaderboard</a><a class="btn alt" href="27-digital-wallet.html">Digital Wallet &rarr;</a></div>
+<div class="foot">Personal study notes. Diagrams and text are simplified for revision; check details before you rely on them. Licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</div>
+</body></html>

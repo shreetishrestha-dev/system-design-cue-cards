@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat System (WhatsApp / Messenger) - System Design Cue Cards</title><link rel="stylesheet" href="../assets/style.css"></head><body>
+<div class="site-head"><a class="brand" href="../index.html">System Design Cue Cards</a><span class="sp"></span>
+<a class="btn alt" href="../guide.html">RED vs USE guide</a><a class="btn" href="../system-design-cue-cards.pdf">Download PDF</a></div>
+
+<section class="page">
+  <header><div class="num">08</div><div><h1>Chat System (WhatsApp / Messenger)</h1>
+  <div class="sub">WebSocket chat servers + KV message store + presence + push for offline users.</div></div></header>
+  <div class="top">
+    <div class="diagram"><svg viewBox="0 0 872 297" xmlns="http://www.w3.org/2000/svg" class="dg">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#DB2777"/></marker></defs>
+<polyline points="141.0,63.6 371.0,63.6" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<polyline points="141.0,196.8 371.0,196.8" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<polyline points="138.2,86.6 193.8,107.2" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="501.0,52.9 551.0,44.7" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="498.2,86.6 553.8,107.2" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<polyline points="553.8,153.2 498.2,173.8" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<polyline points="681.0,130.2 731.0,130.2" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<polyline points="501.0,207.5 551.0,215.7" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="659.0,153.2 753.0,203.4" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<polyline points="138.2,219.8 193.8,240.4" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<rect x="14" y="43.6" width="124" height="40" rx="7" fill="#EEF2F7" stroke="#64748B" stroke-width="1.4"/>
+<text x="76.0" y="67.6" class="nl" fill="#1E293B">User A</text>
+<rect x="14" y="176.8" width="124" height="40" rx="7" fill="#EEF2F7" stroke="#64748B" stroke-width="1.4"/>
+<text x="76.0" y="200.8" class="nl" fill="#1E293B">User B</text>
+<rect x="194.0" y="243.4" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="256.0" y="261.4" class="nl" fill="#3B0764">API servers</text>
+<text x="256.0" y="273.4" class="nl" fill="#3B0764">(login, profile)</text>
+<rect x="194.0" y="110.2" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="256.0" y="128.2" class="nl" fill="#3B0764">Service discovery</text>
+<text x="256.0" y="140.2" class="nl" fill="#3B0764">(ZooKeeper)</text>
+<rect x="374.0" y="43.6" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="436.0" y="61.6" class="nl" fill="#3B0764">Chat server 1</text>
+<text x="436.0" y="73.6" class="nl" fill="#3B0764">(WebSocket)</text>
+<rect x="374.0" y="176.8" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="436.0" y="194.8" class="nl" fill="#3B0764">Chat server 2</text>
+<text x="436.0" y="206.8" class="nl" fill="#3B0764">(WebSocket)</text>
+<rect x="554.0" y="110.2" width="124" height="40" rx="2" fill="#FCE7F3" stroke="#DB2777" stroke-width="1.4"/>
+<line x1="674.0" y1="114.2" x2="674.0" y2="146.2" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<line x1="670.0" y1="114.2" x2="670.0" y2="146.2" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<text x="616.0" y="128.2" class="nl" fill="#831843">Message sync</text>
+<text x="616.0" y="140.2" class="nl" fill="#831843">queue</text>
+<rect x="554.0" y="14" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="616.0" y="38.0" class="nl" fill="#3B0764">ID generator</text>
+<rect x="734.0" y="110.2" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="796.0" y="128.2" class="nl" fill="#14532D">KV store</text>
+<text x="796.0" y="140.2" class="nl" fill="#14532D">(messages)</text>
+<rect x="554.0" y="206.4" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="616.0" y="224.4" class="nl" fill="#3B0764">Presence</text>
+<text x="616.0" y="236.4" class="nl" fill="#3B0764">servers</text>
+<rect x="734.0" y="206.4" width="124" height="40" rx="7" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.4"/>
+<text x="796.0" y="230.4" class="nl" fill="#334155">Push notification</text>
+<rect x="242.6" y="56.6" width="26.8" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="256.0" y="66.6" class="el" fill="#475569">send</text>
+<rect x="134.4" y="76.9" width="63.2" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="166.0" y="86.9" class="el" fill="#475569">find server</text>
+<rect x="504.8" y="156.5" width="42.4" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="526.0" y="166.5" class="el" fill="#DB2777">deliver</text>
+<rect x="690.0" y="123.2" width="32.0" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="706.0" y="133.2" class="el" fill="#DB2777">store</text>
+<rect x="499.6" y="191.6" width="52.8" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="526.0" y="201.6" class="el" fill="#475569">heartbeat</text>
+<rect x="684.8" y="171.3" width="42.4" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="706.0" y="181.3" class="el" fill="#DB2777">offline</text>
+</svg><div class="legend"><span class="lg"><i style="background:#EEF2F7;border-color:#64748B"></i>Client</span><span class="lg"><i style="background:#E0F2FE;border-color:#0284C7"></i>Edge / LB / gateway</span><span class="lg"><i style="background:#EDE9FE;border-color:#7C3AED"></i>Service</span><span class="lg"><i style="background:#FEF3C7;border-color:#D97706"></i>Cache</span><span class="lg"><i style="background:#DCFCE7;border-color:#16A34A"></i>Database / store</span><span class="lg"><i style="background:#FCE7F3;border-color:#DB2777"></i>Queue / stream</span><span class="lg"><i style="background:#F1F5F9;border-color:#94A3B8"></i>External</span><span class="lg"><b style="color:#DB2777">- - &gt;</b> async</span></div></div>
+  </div>
+  
+  <div class="bottom">
+    <div class="col flows"><h2>Flows to remember</h2><div class="flow"><b>1-to-1 message</b><ol><li>A sends over WebSocket to chat server 1.</li><li>Get message ID (sortable per channel).</li><li>Put on sync queue; store in KV.</li><li>B online: deliver via chat server 2. Offline: push notification.</li></ol></div><div class="flow"><b>Reconnect / multi-device</b><ol><li>Each device keeps cur_max_message_id.</li><li>Fetch messages with ID > cursor from KV.</li></ol></div></div>
+    <div class="col notes"><h2>Key notes</h2><ul><li>Stateless HTTP for login/profile; stateful WebSocket for messages.</li><li>KV / wide-column (HBase, Cassandra) for huge write volume; recent reads.</li><li>Small groups: copy to each member inbox. Large groups: read from channel.</li><li>Presence: heartbeat every 5 s; offline after 30 s timeout.</li><li>Order inside one channel by message ID; end-to-end encryption optional.</li></ul></div>
+    <div class="col red"><h2>RED &middot; services</h2><div class="hint">Rate · Errors · Duration</div><ul><li>Messages sent/s, delivered/s.</li><li>Errors: send fails, delivery fails.</li><li>Send-to-deliver latency p99.</li><li>WebSocket connect rate + errors.</li></ul></div>
+    <div class="col use"><h2>USE &middot; resources</h2><div class="hint">Utilization · Saturation · Errors</div><ul><li>Open connections per chat server (utilization).</li><li>Sync queue lag.</li><li>KV write throughput, disk.</li><li>Presence fan-out load in large groups.</li></ul></div>
+    <div class="col logs"><h2>Logs &amp; alerts</h2><ul><li>Log message ID, channel, sender, status (no message body).</li><li>Alert: delivery latency p99 > 1 s.</li><li>Alert: connection drop spike after deploy.</li><li>Business: DAU, messages per user.</li></ul></div>
+  </div>
+  <footer>System Design Cue Cards &middot; Chat System (WhatsApp / Messenger) <span>10</span></footer>
+</section><div class="nav"><a class="btn alt" href="07-news-feed-twitter-timeline.html">&larr; News Feed / Twitter Timeline</a><a class="btn alt" href="09-search-autocomplete-typeahead.html">Search Autocomplete / Typeahead &rarr;</a></div>
+<div class="foot">Personal study notes. Diagrams and text are simplified for revision; check details before you rely on them. Licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</div>
+</body></html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collaborative Editor (Google Docs) - System Design Cue Cards</title><link rel="stylesheet" href="../assets/style.css"></head><body>
+<div class="site-head"><a class="brand" href="../index.html">System Design Cue Cards</a><span class="sp"></span>
+<a class="btn alt" href="../guide.html">RED vs USE guide</a><a class="btn" href="../system-design-cue-cards.pdf">Download PDF</a></div>
+
+<section class="page">
+  <header><div class="num">29</div><div><h1>Collaborative Editor (Google Docs)</h1>
+  <div class="sub">Clients edit a local CRDT; a collab cluster merges, persists before ACK, and broadcasts via Redis pub/sub to WebSocket rooms.</div></div></header>
+  <div class="top" style="height:74mm">
+    <div class="diagram"><svg viewBox="0 0 872 260" xmlns="http://www.w3.org/2000/svg" class="dg">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#DB2777"/></marker></defs>
+<polyline points="141.0,34.0 191.0,34.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<polyline points="321.0,34.0 371.0,34.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="256.0,57.0 256.0,107.2" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="501.0,34.0 551.0,34.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="573.0,57.0 479.0,107.2" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<polyline points="436.0,107.2 436.0,57.0" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<polyline points="659.0,57.0 753.0,107.2" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="616.0,57.0 616.0,107.2" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<polyline points="681.0,34.0 731.0,34.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<polyline points="796.0,57.0 796.0,107.2" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<polyline points="321.0,130.2 371.0,130.2" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="299.0,153.2 393.0,203.4" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="321.0,141.8 731.0,214.8" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="616.0,153.2 616.0,203.4" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<polyline points="551.0,226.4 501.0,226.4" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="681.0,226.4 731.0,226.4" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="479.0,203.4 573.0,153.2" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<rect x="14" y="14" width="124" height="40" rx="7" fill="#EEF2F7" stroke="#64748B" stroke-width="1.4"/>
+<text x="76.0" y="32.0" class="nl" fill="#1E293B">Clients</text>
+<text x="76.0" y="44.0" class="nl" fill="#1E293B">CRDT + IndexedDB</text>
+<rect x="194.0" y="14" width="124" height="40" rx="7" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.4"/>
+<text x="256.0" y="32.0" class="nl" fill="#0C4A6E">ALB</text>
+<text x="256.0" y="44.0" class="nl" fill="#0C4A6E">(load balancer)</text>
+<rect x="374.0" y="14" width="124" height="40" rx="7" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.4"/>
+<text x="436.0" y="32.0" class="nl" fill="#0C4A6E">WS gateway</text>
+<text x="436.0" y="44.0" class="nl" fill="#0C4A6E">(rooms, route)</text>
+<rect x="554.0" y="14" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="616.0" y="32.0" class="nl" fill="#3B0764">CRDT engine</text>
+<text x="616.0" y="44.0" class="nl" fill="#3B0764">(merge, dedupe)</text>
+<rect x="734.0" y="14" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="796.0" y="32.0" class="nl" fill="#3B0764">Sync service</text>
+<text x="796.0" y="44.0" class="nl" fill="#3B0764">(delta, repair)</text>
+<rect x="554.0" y="110.2" width="124" height="40" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="1.4"/>
+<text x="616.0" y="128.2" class="nl" fill="#78350F">In-memory CRDT</text>
+<text x="616.0" y="140.2" class="nl" fill="#78350F">(state vectors)</text>
+<rect x="194.0" y="110.2" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="256.0" y="128.2" class="nl" fill="#3B0764">API services</text>
+<text x="256.0" y="140.2" class="nl" fill="#3B0764">(auth, CRUD)</text>
+<rect x="374.0" y="110.2" width="124" height="40" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="1.4"/>
+<text x="436.0" y="128.2" class="nl" fill="#78350F">Redis (pub/sub,</text>
+<text x="436.0" y="140.2" class="nl" fill="#78350F">perm cache)</text>
+<rect x="734.0" y="110.2" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="796.0" y="128.2" class="nl" fill="#14532D">Cassandra</text>
+<text x="796.0" y="140.2" class="nl" fill="#14532D">(op logs)</text>
+<rect x="374.0" y="206.4" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="436.0" y="224.4" class="nl" fill="#14532D">Amazon S3</text>
+<text x="436.0" y="236.4" class="nl" fill="#14532D">(snapshots)</text>
+<rect x="554.0" y="206.4" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="616.0" y="224.4" class="nl" fill="#3B0764">Workers (snap,</text>
+<text x="616.0" y="236.4" class="nl" fill="#3B0764">compact, GC)</text>
+<rect x="734.0" y="206.4" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="796.0" y="224.4" class="nl" fill="#14532D">PostgreSQL</text>
+<text x="796.0" y="236.4" class="nl" fill="#14532D">(users, perms)</text>
+<rect x="242.6" y="75.1" width="26.8" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="256.0" y="85.1" class="el" fill="#475569">HTTP</text>
+<rect x="471.0" y="62.1" width="110.0" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="526.0" y="72.1" class="el" fill="#475569">perm check / publish</text>
+<rect x="409.6" y="62.1" width="52.8" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="436.0" y="72.1" class="el" fill="#DB2777">broadcast</text>
+<rect x="656.2" y="62.1" width="99.6" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="706.0" y="72.1" class="el" fill="#475569">persist before ACK</text>
+<rect x="767.0" y="62.1" width="58.0" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="796.0" y="72.1" class="el" fill="#475569">delta sync</text>
+<rect x="502.2" y="171.3" width="47.6" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="526.0" y="181.3" class="el" fill="#475569">recovery</text>
+</svg><div class="legend"><span class="lg"><i style="background:#EEF2F7;border-color:#64748B"></i>Client</span><span class="lg"><i style="background:#E0F2FE;border-color:#0284C7"></i>Edge / LB / gateway</span><span class="lg"><i style="background:#EDE9FE;border-color:#7C3AED"></i>Service</span><span class="lg"><i style="background:#FEF3C7;border-color:#D97706"></i>Cache</span><span class="lg"><i style="background:#DCFCE7;border-color:#16A34A"></i>Database / store</span><span class="lg"><i style="background:#FCE7F3;border-color:#DB2777"></i>Queue / stream</span><span class="lg"><i style="background:#F1F5F9;border-color:#94A3B8"></i>External</span><span class="lg"><b style="color:#DB2777">- - &gt;</b> async</span></div></div>
+  </div>
+  <div class="pitch"><b>60-second pitch</b> Clients edit a local CRDT (IndexedDB for offline) and connect over WSS through the ALB to a WebSocket gateway. The gateway routes by document ID to one collab node that holds the doc in memory. The CRDT engine checks permission (Redis cache, Postgres is the truth), persists the op to Cassandra before ACK, then publishes through Redis pub/sub so every gateway broadcasts to its room. Workers snapshot to S3, compact logs and GC tombstones. Content is AP (CRDTs converge); permissions are CP (fail closed, bounded by cache/lease TTL).</div>
+  <div class="bottom">
+    <div class="col flows" style="flex:1.75"><h2>Flows to remember</h2><div class="flow"><b>Edit</b><ol><li>Apply op locally; send over WSS via ALB.</li><li>Gateway routes by doc ID to the owner collab node.</li><li>Check permission (Redis cache, else Postgres).</li><li>Persist op to Cassandra, then ACK.</li><li>Publish to Redis; gateways broadcast to the room.</li></ol></div><div class="flow"><b>Open / recover a doc</b><ol><li>Load latest snapshot from S3 (metadata in Postgres).</li><li>Replay Cassandra ops after the snapshot.</li><li>Client sends its state vector; get only the missing delta.</li></ol></div><div class="flow"><b>Offline</b><ol><li>Queue ops in IndexedDB.</li><li>Reconnect: revalidate permission, then delta sync and merge.</li></ol></div></div>
+    <div class="col notes"><h2>Key notes</h2><ul><li>CAP per part: content AP (CRDT), permissions CP. Fail closed if a permission cannot be verified.</li><li>Persist before ACK: no acknowledged edit is lost if a node crashes.</li><li>One owner node per doc (doc-based routing) keeps merge and batching local.</li><li>Permission cache or lease = bounded revocation window (TTL), never zero. Confidential docs: check each edit.</li><li>Op ID = (replica ID, counter): idempotent; dedupe on retry.</li><li>Workers write snapshots to S3 and metadata to Postgres every N ops; compact logs; GC tombstones only after all replicas saw them.</li><li>Backpressure at the gateway protects slow clients and hot docs.</li></ul></div>
+    <div class="col red"><h2>RED &middot; services</h2><div class="hint">Rate · Errors · Duration</div><ul><li>Edit ops/s; broadcast messages/s.</li><li>Rejected ops: permission denied vs system errors.</li><li>Op ACK latency p99 (includes Cassandra write).</li><li>Edit-to-remote-client latency p99.</li><li>API RPS, 5xx, p99 (CRUD, share, export).</li></ul></div>
+    <div class="col use"><h2>USE &middot; resources</h2><div class="hint">Utilization · Saturation · Errors</div><ul><li>Gateway: open connections, send-buffer backpressure, dropped clients.</li><li>Collab node memory: active docs, CRDT size, tombstone ratio.</li><li>Cassandra write latency, pending compactions, replication lag.</li><li>Redis pub/sub CPU, channel count, perm cache hit ratio.</li><li>Ops since last snapshot (snapshot lag); worker queue depth.</li></ul></div>
+    <div class="col logs"><h2>Logs &amp; alerts</h2><ul><li>Audit: user, doc, op ID, permission decision, time.</li><li>Track revoke-to-enforce time (must be <= cache TTL).</li><li>Alert: ACK sent without persist (must be 0).</li><li>Alert: doc ownership flapping or rerouting storm.</li><li>Alert: replica checksum mismatch after anti-entropy.</li></ul></div>
+  </div>
+  <footer>System Design Cue Cards &middot; Collaborative Editor (Google Docs) <span>31</span></footer>
+</section><div class="nav"><a class="btn alt" href="28-stock-exchange.html">&larr; Stock Exchange</a><span></span></div>
+<div class="foot">Personal study notes. Diagrams and text are simplified for revision; check details before you rely on them. Licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</div>
+</body></html>

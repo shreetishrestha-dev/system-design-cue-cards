@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Crawler - System Design Cue Cards</title><link rel="stylesheet" href="../assets/style.css"></head><body>
+<div class="site-head"><a class="brand" href="../index.html">System Design Cue Cards</a><span class="sp"></span>
+<a class="btn alt" href="../guide.html">RED vs USE guide</a><a class="btn" href="../system-design-cue-cards.pdf">Download PDF</a></div>
+
+<section class="page">
+  <header><div class="num">05</div><div><h1>Web Crawler</h1>
+  <div class="sub">BFS from seed URLs; polite URL frontier; dedupe URLs and content; store pages.</div></div></header>
+  <div class="top">
+    <div class="diagram"><svg viewBox="0 0 902 253" xmlns="http://www.w3.org/2000/svg" class="dg">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#DB2777"/></marker></defs>
+<polyline points="141.0,34.0 161.0,34.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="291.0,34.0 311.0,34.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="376.0,57.0 376.0,92.4" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="418.4,57.0 483.6,92.4" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="441.0,34.0 461.0,34.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="591.0,34.0 611.0,34.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="741.0,34.0 761.0,34.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="676.0,57.0 676.0,129.4" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="624.2,175.4 577.8,196.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="461.0,219.0 441.0,219.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="311.0,219.0 226.0,219.0 226.0,57.0" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<rect x="14" y="14" width="124" height="40" rx="7" fill="#EEF2F7" stroke="#64748B" stroke-width="1.4"/>
+<text x="76.0" y="38.0" class="nl" fill="#1E293B">Seed URLs</text>
+<rect x="164" y="14" width="124" height="40" rx="2" fill="#FCE7F3" stroke="#DB2777" stroke-width="1.4"/>
+<line x1="284" y1="18" x2="284" y2="50" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<line x1="280" y1="18" x2="280" y2="50" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<text x="226.0" y="32.0" class="nl" fill="#831843">URL Frontier</text>
+<text x="226.0" y="44.0" class="nl" fill="#831843">(priority+polite)</text>
+<rect x="314" y="14" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="376.0" y="38.0" class="nl" fill="#3B0764">HTML downloader</text>
+<rect x="314" y="95.4" width="124" height="40" rx="7" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.4"/>
+<text x="376.0" y="113.4" class="nl" fill="#334155">DNS resolver</text>
+<text x="376.0" y="125.4" class="nl" fill="#334155">+ cache</text>
+<rect x="464" y="95.4" width="124" height="40" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="1.4"/>
+<text x="526.0" y="113.4" class="nl" fill="#78350F">robots.txt</text>
+<text x="526.0" y="125.4" class="nl" fill="#78350F">cache</text>
+<rect x="464" y="14" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="526.0" y="38.0" class="nl" fill="#3B0764">Content parser</text>
+<rect x="614" y="14" width="124" height="40" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="1.4"/>
+<text x="676.0" y="32.0" class="nl" fill="#78350F">Content seen?</text>
+<text x="676.0" y="44.0" class="nl" fill="#78350F">(checksum)</text>
+<rect x="764" y="14" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="826.0" y="38.0" class="nl" fill="#14532D">Content store</text>
+<rect x="614" y="132.4" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="676.0" y="156.4" class="nl" fill="#3B0764">Link extractor</text>
+<rect x="464" y="199.0" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="526.0" y="223.0" class="nl" fill="#3B0764">URL filter</text>
+<rect x="314" y="199.0" width="124" height="40" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="1.4"/>
+<text x="376.0" y="217.0" class="nl" fill="#78350F">URL seen?</text>
+<text x="376.0" y="229.0" class="nl" fill="#78350F">(Bloom filter)</text>
+<rect x="740.2" y="14.0" width="21.6" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="751.0" y="24.0" class="el" fill="#475569">new</text>
+<rect x="244.7" y="212.0" width="47.6" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="268.5" y="222.0" class="el" fill="#DB2777">new URLs</text>
+</svg><div class="legend"><span class="lg"><i style="background:#EEF2F7;border-color:#64748B"></i>Client</span><span class="lg"><i style="background:#E0F2FE;border-color:#0284C7"></i>Edge / LB / gateway</span><span class="lg"><i style="background:#EDE9FE;border-color:#7C3AED"></i>Service</span><span class="lg"><i style="background:#FEF3C7;border-color:#D97706"></i>Cache</span><span class="lg"><i style="background:#DCFCE7;border-color:#16A34A"></i>Database / store</span><span class="lg"><i style="background:#FCE7F3;border-color:#DB2777"></i>Queue / stream</span><span class="lg"><i style="background:#F1F5F9;border-color:#94A3B8"></i>External</span><span class="lg"><b style="color:#DB2777">- - &gt;</b> async</span></div></div>
+  </div>
+  
+  <div class="bottom">
+    <div class="col flows"><h2>Flows to remember</h2><div class="flow"><b>Crawl loop</b><ol><li>Frontier gives next URL (priority + one queue for each host).</li><li>Resolve DNS (cached); check robots.txt.</li><li>Download and parse HTML.</li><li>Skip page if checksum seen; else store.</li><li>Extract links, filter, drop seen URLs, add to frontier.</li></ol></div></div>
+    <div class="col notes"><h2>Key notes</h2><ul><li>Politeness: one worker per host queue; delay between requests.</li><li>Priority: PageRank, update rate, traffic.</li><li>Freshness: re-crawl by change rate.</li><li>Avoid spider traps: max URL length, depth limit.</li><li>Keep most of the frontier on disk; buffers in memory.</li><li>About 30% of pages are duplicates.</li></ul></div>
+    <div class="col red"><h2>RED &middot; services</h2><div class="hint">Rate · Errors · Duration</div><ul><li>Pages downloaded per second.</li><li>Errors: HTTP 4xx/5xx, timeouts, parse failures by host.</li><li>Download latency p95 by host.</li></ul></div>
+    <div class="col use"><h2>USE &middot; resources</h2><div class="hint">Utilization · Saturation · Errors</div><ul><li>Frontier size and age of oldest URL (saturation).</li><li>Bandwidth utilization.</li><li>DNS cache hit ratio.</li><li>Bloom filter fill % (false positive rate).</li></ul></div>
+    <div class="col logs"><h2>Logs &amp; alerts</h2><ul><li>Log URL, status, bytes, host, crawl time.</li><li>Alert: error rate for one host > 20% (back off).</li><li>Alert: frontier grows without limit (trap).</li><li>Track duplicate % and new-page %.</li></ul></div>
+  </div>
+  <footer>System Design Cue Cards &middot; Web Crawler <span>7</span></footer>
+</section><div class="nav"><a class="btn alt" href="04-url-shortener-pastebin.html">&larr; URL Shortener / Pastebin</a><a class="btn alt" href="06-notification-system.html">Notification System &rarr;</a></div>
+<div class="foot">Personal study notes. Diagrams and text are simplified for revision; check details before you rely on them. Licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</div>
+</body></html>

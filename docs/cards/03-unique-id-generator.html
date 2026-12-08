@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unique ID Generator - System Design Cue Cards</title><link rel="stylesheet" href="../assets/style.css"></head><body>
+<div class="site-head"><a class="brand" href="../index.html">System Design Cue Cards</a><span class="sp"></span>
+<a class="btn alt" href="../guide.html">RED vs USE guide</a><a class="btn" href="../system-design-cue-cards.pdf">Download PDF</a></div>
+
+<section class="page">
+  <header><div class="num">03</div><div><h1>Unique ID Generator</h1>
+  <div class="sub">Snowflake: 64-bit = sign | 41-bit time | 5 DC | 5 machine | 12 sequence. Sortable, no coordination.</div></div></header>
+  <div class="top">
+    <div class="diagram"><svg viewBox="0 0 602 253" xmlns="http://www.w3.org/2000/svg" class="dg">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#DB2777"/></marker></defs>
+<polyline points="141.0,86.6 236.0,55.4" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="141.0,108.0 236.0,108.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="141.0,129.4 236.0,160.6" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="461.0,108.0 366.0,108.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="461.0,208.3 366.0,192.7" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="366.0,34.0 461.0,34.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<rect x="14" y="88" width="124" height="40" rx="7" fill="#EEF2F7" stroke="#64748B" stroke-width="1.4"/>
+<text x="76.0" y="112.0" class="nl" fill="#1E293B">App servers</text>
+<rect x="239.0" y="14" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="301.0" y="32.0" class="nl" fill="#3B0764">ID gen</text>
+<text x="301.0" y="44.0" class="nl" fill="#3B0764">DC1 / M1</text>
+<rect x="239.0" y="88" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="301.0" y="106.0" class="nl" fill="#3B0764">ID gen</text>
+<text x="301.0" y="118.0" class="nl" fill="#3B0764">DC1 / M2</text>
+<rect x="239.0" y="162" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="301.0" y="180.0" class="nl" fill="#3B0764">ID gen</text>
+<text x="301.0" y="192.0" class="nl" fill="#3B0764">DC2 / M1</text>
+<rect x="464" y="88" width="124" height="40" rx="7" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.4"/>
+<text x="526.0" y="106.0" class="nl" fill="#334155">NTP</text>
+<text x="526.0" y="118.0" class="nl" fill="#334155">(clock sync)</text>
+<rect x="464" y="199.0" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="526.0" y="217.0" class="nl" fill="#14532D">ZooKeeper</text>
+<text x="526.0" y="229.0" class="nl" fill="#14532D">(machine IDs)</text>
+<rect x="464" y="14" width="124" height="40" rx="7" fill="#EEF2F7" stroke="#64748B" stroke-width="1.4"/>
+<text x="526.0" y="32.0" class="nl" fill="#1E293B">64-bit ID</text>
+<text x="526.0" y="44.0" class="nl" fill="#1E293B">time-sortable</text>
+<rect x="400.1" y="101.0" width="26.8" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="413.5" y="111.0" class="el" fill="#475569">sync</text>
+<rect x="387.1" y="193.5" width="52.8" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="413.5" y="203.5" class="el" fill="#475569">assign ID</text>
+<rect x="392.3" y="27.0" width="42.4" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="413.5" y="37.0" class="el" fill="#475569">returns</text>
+</svg><div class="legend"><span class="lg"><i style="background:#EEF2F7;border-color:#64748B"></i>Client</span><span class="lg"><i style="background:#E0F2FE;border-color:#0284C7"></i>Edge / LB / gateway</span><span class="lg"><i style="background:#EDE9FE;border-color:#7C3AED"></i>Service</span><span class="lg"><i style="background:#FEF3C7;border-color:#D97706"></i>Cache</span><span class="lg"><i style="background:#DCFCE7;border-color:#16A34A"></i>Database / store</span><span class="lg"><i style="background:#FCE7F3;border-color:#DB2777"></i>Queue / stream</span><span class="lg"><i style="background:#F1F5F9;border-color:#94A3B8"></i>External</span><span class="lg"><b style="color:#DB2777">- - &gt;</b> async</span></div></div>
+  </div>
+  
+  <div class="bottom">
+    <div class="col flows"><h2>Flows to remember</h2><div class="flow"><b>Generate one ID</b><ol><li>Read current ms timestamp (since custom epoch).</li><li>Same ms as last ID: sequence++; else sequence = 0.</li><li>Sequence > 4095: wait for next ms.</li><li>Combine bits: time | DC | machine | sequence.</li></ol></div><div class="flow"><b>Compare options</b><ol><li>Auto-increment step k: simple, not scalable.</li><li>UUID: no coordination; 128-bit; not sortable.</li><li>Ticket server: numeric; SPOF.</li><li>Snowflake: sortable, 4,096 IDs/ms/machine.</li></ol></div></div>
+    <div class="col notes"><h2>Key notes</h2><ul><li>41 bits of time last about 69 years from the custom epoch.</li><li>Clock moves back (NTP): refuse or wait; never reuse a timestamp.</li><li>Assign machine IDs with ZooKeeper or config; never duplicate.</li><li>Sortable IDs keep B-tree inserts local (good index locality).</li><li>Tune bits: fewer machines, more sequence bits.</li></ul></div>
+    <div class="col red"><h2>RED &middot; services</h2><div class="hint">Rate · Errors · Duration</div><ul><li>IDs generated per second for each node.</li><li>Errors: clock-moved-back, sequence exhausted.</li><li>Generate latency p99 (should be microseconds).</li></ul></div>
+    <div class="col use"><h2>USE &middot; resources</h2><div class="hint">Utilization · Saturation · Errors</div><ul><li>Sequence utilization per ms (how close to 4,096).</li><li>Clock drift vs NTP (ms).</li><li>CPU of generator nodes.</li><li>Wait time for next ms (saturation).</li></ul></div>
+    <div class="col logs"><h2>Logs &amp; alerts</h2><ul><li>Alert: clock drift > 10 ms or clock moved back.</li><li>Alert: duplicate machine ID at startup.</li><li>Log node start with DC + machine ID.</li></ul></div>
+  </div>
+  <footer>System Design Cue Cards &middot; Unique ID Generator <span>5</span></footer>
+</section><div class="nav"><a class="btn alt" href="02-distributed-key-value-store.html">&larr; Distributed Key-Value Store</a><a class="btn alt" href="04-url-shortener-pastebin.html">URL Shortener / Pastebin &rarr;</a></div>
+<div class="foot">Personal study notes. Diagrams and text are simplified for revision; check details before you rely on them. Licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</div>
+</body></html>

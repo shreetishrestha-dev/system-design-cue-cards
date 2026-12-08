@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ad Click Event Aggregation - System Design Cue Cards</title><link rel="stylesheet" href="../assets/style.css"></head><body>
+<div class="site-head"><a class="brand" href="../index.html">System Design Cue Cards</a><span class="sp"></span>
+<a class="btn alt" href="../guide.html">RED vs USE guide</a><a class="btn" href="../system-design-cue-cards.pdf">Download PDF</a></div>
+
+<section class="page">
+  <header><div class="num">21</div><div><h1>Ad Click Event Aggregation</h1>
+  <div class="sub">Stream clicks via Kafka; aggregate per ad per minute; exactly-once for billing; reconcile with batch.</div></div></header>
+  <div class="top">
+    <div class="diagram"><svg viewBox="0 0 872 246" xmlns="http://www.w3.org/2000/svg" class="dg">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#DB2777"/></marker></defs>
+<polyline points="141.0,108.0 191.0,108.0" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<polyline points="256.0,131.0 256.0,188.6" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<polyline points="321.0,108.0 371.0,108.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="501.0,108.0 551.0,108.0" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<polyline points="681.0,108.0 731.0,108.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="796.0,188.6 796.0,131.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="371.0,211.6 321.0,211.6" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="501.0,192.9 731.0,126.7" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<rect x="14" y="88" width="124" height="40" rx="7" fill="#EEF2F7" stroke="#64748B" stroke-width="1.4"/>
+<text x="76.0" y="106.0" class="nl" fill="#1E293B">Log watcher</text>
+<text x="76.0" y="118.0" class="nl" fill="#1E293B">(click logs)</text>
+<rect x="194.0" y="88" width="124" height="40" rx="2" fill="#FCE7F3" stroke="#DB2777" stroke-width="1.4"/>
+<line x1="314.0" y1="92" x2="314.0" y2="124" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<line x1="310.0" y1="92" x2="310.0" y2="124" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<text x="256.0" y="106.0" class="nl" fill="#831843">Kafka</text>
+<text x="256.0" y="118.0" class="nl" fill="#831843">(raw clicks)</text>
+<rect x="194.0" y="191.6" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="256.0" y="209.6" class="nl" fill="#14532D">Raw data DB</text>
+<text x="256.0" y="221.6" class="nl" fill="#14532D">(Cassandra)</text>
+<rect x="374.0" y="88" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="436.0" y="106.0" class="nl" fill="#3B0764">Aggregation</text>
+<text x="436.0" y="118.0" class="nl" fill="#3B0764">(map/agg/reduce)</text>
+<rect x="554.0" y="88" width="124" height="40" rx="2" fill="#FCE7F3" stroke="#DB2777" stroke-width="1.4"/>
+<line x1="674.0" y1="92" x2="674.0" y2="124" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<line x1="670.0" y1="92" x2="670.0" y2="124" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<text x="616.0" y="106.0" class="nl" fill="#831843">Kafka</text>
+<text x="616.0" y="118.0" class="nl" fill="#831843">(aggregated)</text>
+<rect x="734.0" y="88" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="796.0" y="112.0" class="nl" fill="#14532D">Aggregation DB</text>
+<rect x="734.0" y="191.6" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="796.0" y="209.6" class="nl" fill="#3B0764">Query service</text>
+<text x="796.0" y="221.6" class="nl" fill="#3B0764">(dashboards)</text>
+<rect x="374.0" y="191.6" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="436.0" y="209.6" class="nl" fill="#3B0764">Reconciliation</text>
+<text x="436.0" y="221.6" class="nl" fill="#3B0764">(batch)</text>
+<rect x="594.8" y="152.8" width="42.4" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="616.0" y="162.8" class="el" fill="#475569">compare</text>
+</svg><div class="legend"><span class="lg"><i style="background:#EEF2F7;border-color:#64748B"></i>Client</span><span class="lg"><i style="background:#E0F2FE;border-color:#0284C7"></i>Edge / LB / gateway</span><span class="lg"><i style="background:#EDE9FE;border-color:#7C3AED"></i>Service</span><span class="lg"><i style="background:#FEF3C7;border-color:#D97706"></i>Cache</span><span class="lg"><i style="background:#DCFCE7;border-color:#16A34A"></i>Database / store</span><span class="lg"><i style="background:#FCE7F3;border-color:#DB2777"></i>Queue / stream</span><span class="lg"><i style="background:#F1F5F9;border-color:#94A3B8"></i>External</span><span class="lg"><b style="color:#DB2777">- - &gt;</b> async</span></div></div>
+  </div>
+  
+  <div class="bottom">
+    <div class="col flows"><h2>Flows to remember</h2><div class="flow"><b>Aggregate</b><ol><li>Read clicks from Kafka.</li><li>Map by ad ID; count in 1-minute tumbling windows; top-N in sliding windows.</li><li>Watermark accepts late events for a short time.</li><li>Write results; commit offsets in the same transaction (exactly-once).</li></ol></div><div class="flow"><b>Recalculate</b><ol><li>Bug or replay: re-run aggregation from raw data.</li><li>Daily batch reconciliation against stream results.</li></ol></div></div>
+    <div class="col notes"><h2>Key notes</h2><ul><li>Keep raw data: source of truth for recompute.</li><li>Event time, not processing time, for correct windows.</li><li>Dedupe clicks (click ID) and filter bots/fraud.</li><li>Hot ads: split the key and pre-aggregate.</li></ul></div>
+    <div class="col red"><h2>RED &middot; services</h2><div class="hint">Rate · Errors · Duration</div><ul><li>Events in/s; aggregated rows out/s.</li><li>Processing errors, late or dropped events.</li><li>End-to-end latency (click to dashboard).</li></ul></div>
+    <div class="col use"><h2>USE &middot; resources</h2><div class="hint">Utilization · Saturation · Errors</div><ul><li>Kafka consumer lag.</li><li>Aggregator CPU/memory; window state size.</li><li>Checkpoint duration.</li><li>DB write load.</li></ul></div>
+    <div class="col logs"><h2>Logs &amp; alerts</h2><ul><li>Log late event counts per window.</li><li>Alert: reconciliation mismatch > 0.1%.</li><li>Alert: lag > 5 min (billing delay).</li><li>Business: clicks, CTR, spend per ad.</li></ul></div>
+  </div>
+  <footer>System Design Cue Cards &middot; Ad Click Event Aggregation <span>23</span></footer>
+</section><div class="nav"><a class="btn alt" href="20-metrics-monitoring-alerting.html">&larr; Metrics Monitoring &amp; Alerting</a><a class="btn alt" href="22-hotel-reservation-system.html">Hotel Reservation System &rarr;</a></div>
+<div class="foot">Personal study notes. Diagrams and text are simplified for revision; check details before you rely on them. Licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</div>
+</body></html>

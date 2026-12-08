@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>News Feed / Twitter Timeline - System Design Cue Cards</title><link rel="stylesheet" href="../assets/style.css"></head><body>
+<div class="site-head"><a class="brand" href="../index.html">System Design Cue Cards</a><span class="sp"></span>
+<a class="btn alt" href="../guide.html">RED vs USE guide</a><a class="btn" href="../system-design-cue-cards.pdf">Download PDF</a></div>
+
+<section class="page">
+  <header><div class="num">07</div><div><h1>News Feed / Twitter Timeline</h1>
+  <div class="sub">Hybrid fan-out: push to followers on write; pull for celebrities on read.</div></div></header>
+  <div class="top">
+    <div class="diagram"><svg viewBox="0 0 902 246" xmlns="http://www.w3.org/2000/svg" class="dg">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#DB2777"/></marker></defs>
+<polyline points="141.0,122.8 161.0,122.8" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="264.9,99.8 337.1,57.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="264.9,145.8 337.1,188.6" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="441.0,34.0 461.0,34.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="422.6,57.0 479.4,85.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="591.0,85.1 671.0,56.9" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="591.0,108.0 611.0,108.0" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<polyline points="741.0,108.0 761.0,108.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="776.0,131.0 651.0,188.6" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="441.0,211.6 536.0,211.6" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="395.4,188.6 506.6,57.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="76.0,99.8 76.0,57.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<rect x="14" y="102.8" width="124" height="40" rx="7" fill="#EEF2F7" stroke="#64748B" stroke-width="1.4"/>
+<text x="76.0" y="126.8" class="nl" fill="#1E293B">Client</text>
+<rect x="164" y="102.8" width="124" height="40" rx="7" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.4"/>
+<text x="226.0" y="126.8" class="nl" fill="#0C4A6E">LB / API GW</text>
+<rect x="314" y="14" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="376.0" y="38.0" class="nl" fill="#3B0764">Post service</text>
+<rect x="314" y="191.6" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="376.0" y="215.6" class="nl" fill="#3B0764">Feed service</text>
+<rect x="464" y="14" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="526.0" y="32.0" class="nl" fill="#14532D">Post DB +</text>
+<text x="526.0" y="44.0" class="nl" fill="#14532D">post cache</text>
+<rect x="464" y="88" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="526.0" y="106.0" class="nl" fill="#3B0764">Fan-out</text>
+<text x="526.0" y="118.0" class="nl" fill="#3B0764">service</text>
+<rect x="614" y="88" width="124" height="40" rx="2" fill="#FCE7F3" stroke="#DB2777" stroke-width="1.4"/>
+<line x1="734" y1="92" x2="734" y2="124" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<line x1="730" y1="92" x2="730" y2="124" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<text x="676.0" y="112.0" class="nl" fill="#831843">Fan-out queue</text>
+<rect x="764" y="88" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="826.0" y="106.0" class="nl" fill="#3B0764">Fan-out</text>
+<text x="826.0" y="118.0" class="nl" fill="#3B0764">workers</text>
+<rect x="539.0" y="191.6" width="124" height="40" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="1.4"/>
+<text x="601.0" y="209.6" class="nl" fill="#78350F">Feed cache</text>
+<text x="601.0" y="221.6" class="nl" fill="#78350F">user -&gt; post IDs</text>
+<rect x="674.0" y="14" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="736.0" y="32.0" class="nl" fill="#14532D">Graph DB</text>
+<text x="736.0" y="44.0" class="nl" fill="#14532D">(follows)</text>
+<rect x="14" y="14" width="124" height="40" rx="7" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.4"/>
+<text x="76.0" y="38.0" class="nl" fill="#0C4A6E">CDN (media)</text>
+<rect x="287.6" y="71.4" width="26.8" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="301.0" y="81.4" class="el" fill="#475569">post</text>
+<rect x="274.6" y="160.2" width="52.8" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="301.0" y="170.2" class="el" fill="#475569">read feed</text>
+<rect x="604.6" y="64.0" width="52.8" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="631.0" y="74.0" class="el" fill="#475569">followers</text>
+<rect x="689.7" y="152.8" width="47.6" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="713.5" y="162.8" class="el" fill="#475569">push IDs</text>
+<rect x="429.8" y="115.8" width="42.4" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="451.0" y="125.8" class="el" fill="#475569">hydrate</text>
+</svg><div class="legend"><span class="lg"><i style="background:#EEF2F7;border-color:#64748B"></i>Client</span><span class="lg"><i style="background:#E0F2FE;border-color:#0284C7"></i>Edge / LB / gateway</span><span class="lg"><i style="background:#EDE9FE;border-color:#7C3AED"></i>Service</span><span class="lg"><i style="background:#FEF3C7;border-color:#D97706"></i>Cache</span><span class="lg"><i style="background:#DCFCE7;border-color:#16A34A"></i>Database / store</span><span class="lg"><i style="background:#FCE7F3;border-color:#DB2777"></i>Queue / stream</span><span class="lg"><i style="background:#F1F5F9;border-color:#94A3B8"></i>External</span><span class="lg"><b style="color:#DB2777">- - &gt;</b> async</span></div></div>
+  </div>
+  
+  <div class="bottom">
+    <div class="col flows"><h2>Flows to remember</h2><div class="flow"><b>Publish</b><ol><li>Store post; put media in blob + CDN.</li><li>Get follower list from graph DB.</li><li>Normal user: push post ID to each follower's feed cache (async).</li><li>Celebrity: do not fan out.</li></ol></div><div class="flow"><b>Read feed</b><ol><li>Get post IDs from feed cache.</li><li>Merge celebrity posts (pull) and rank.</li><li>Hydrate posts + users from caches.</li><li>Return a page (cursor).</li></ol></div></div>
+    <div class="col notes"><h2>Key notes</h2><ul><li>Fan-out on write = fast reads, slow writes, waste for inactive users.</li><li>Fan-out on read = slow reads, no write cost.</li><li>Feed cache stores only IDs; keep the last N (for example 800).</li><li>Shard posts by post ID (time-based), not user ID, to avoid hot users.</li><li>Ranking: recency + engagement + affinity.</li></ul></div>
+    <div class="col red"><h2>RED &middot; services</h2><div class="hint">Rate · Errors · Duration</div><ul><li>Feed read RPS and post RPS.</li><li>Errors on feed read and post.</li><li>Feed read latency p99 (target < 200 ms).</li><li>Fan-out time: post to visible in followers' feeds.</li></ul></div>
+    <div class="col use"><h2>USE &middot; resources</h2><div class="hint">Utilization · Saturation · Errors</div><ul><li>Fan-out queue lag (saturation).</li><li>Feed cache memory %, hit ratio.</li><li>Graph DB QPS.</li><li>Worker CPU during celebrity posts.</li></ul></div>
+    <div class="col logs"><h2>Logs &amp; alerts</h2><ul><li>Log post ID, author, follower count, fan-out duration.</li><li>Alert: fan-out lag > 1 min.</li><li>Business: impressions, engagement rate, empty feeds.</li></ul></div>
+  </div>
+  <footer>System Design Cue Cards &middot; News Feed / Twitter Timeline <span>9</span></footer>
+</section><div class="nav"><a class="btn alt" href="06-notification-system.html">&larr; Notification System</a><a class="btn alt" href="08-chat-system-whatsapp-messenger.html">Chat System (WhatsApp / Messenger) &rarr;</a></div>
+<div class="foot">Personal study notes. Diagrams and text are simplified for revision; check details before you rely on them. Licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</div>
+</body></html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>URL Shortener / Pastebin - System Design Cue Cards</title><link rel="stylesheet" href="../assets/style.css"></head><body>
+<div class="site-head"><a class="brand" href="../index.html">System Design Cue Cards</a><span class="sp"></span>
+<a class="btn alt" href="../guide.html">RED vs USE guide</a><a class="btn" href="../system-design-cue-cards.pdf">Download PDF</a></div>
+
+<section class="page">
+  <header><div class="num">04</div><div><h1>URL Shortener / Pastebin</h1>
+  <div class="sub">Map long URL to a 7-char Base62 code; redirect with 301/302. Very read-heavy (100:1).</div></div></header>
+  <div class="top">
+    <div class="diagram"><svg viewBox="0 0 752 231" xmlns="http://www.w3.org/2000/svg" class="dg">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#DB2777"/></marker></defs>
+<polyline points="141.0,108.0 161.0,108.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="291.0,108.0 311.0,108.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="422.6,85.0 479.4,57.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="441.0,108.0 611.0,108.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="414.9,131.0 487.1,173.8" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="337.1,131.0 264.9,173.8" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<polyline points="376.0,131.0 376.0,173.8" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<rect x="14" y="88" width="124" height="40" rx="7" fill="#EEF2F7" stroke="#64748B" stroke-width="1.4"/>
+<text x="76.0" y="112.0" class="nl" fill="#1E293B">Client</text>
+<rect x="164" y="88" width="124" height="40" rx="7" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.4"/>
+<text x="226.0" y="112.0" class="nl" fill="#0C4A6E">Load balancer</text>
+<rect x="314" y="88" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="376.0" y="112.0" class="nl" fill="#3B0764">Web servers</text>
+<rect x="464" y="14" width="124" height="40" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="1.4"/>
+<text x="526.0" y="32.0" class="nl" fill="#78350F">Cache</text>
+<text x="526.0" y="44.0" class="nl" fill="#78350F">code -&gt; URL</text>
+<rect x="614" y="88" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="676.0" y="106.0" class="nl" fill="#14532D">KV / SQL DB</text>
+<text x="676.0" y="118.0" class="nl" fill="#14532D">code, URL, owner</text>
+<rect x="464" y="176.8" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="526.0" y="194.8" class="nl" fill="#3B0764">Key Gen Service</text>
+<text x="526.0" y="206.8" class="nl" fill="#3B0764">(or Snowflake)</text>
+<rect x="164" y="176.8" width="124" height="40" rx="2" fill="#FCE7F3" stroke="#DB2777" stroke-width="1.4"/>
+<line x1="284" y1="180.8" x2="284" y2="212.8" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<line x1="280" y1="180.8" x2="280" y2="212.8" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<text x="226.0" y="194.8" class="nl" fill="#831843">Click analytics</text>
+<text x="226.0" y="206.8" class="nl" fill="#831843">queue</text>
+<rect x="314" y="176.8" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="376.0" y="194.8" class="nl" fill="#14532D">Blob store</text>
+<text x="376.0" y="206.8" class="nl" fill="#14532D">(paste text)</text>
+<rect x="427.2" y="64.0" width="47.6" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="451.0" y="74.0" class="el" fill="#475569">1 lookup</text>
+<rect x="499.6" y="101.0" width="52.8" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="526.0" y="111.0" class="el" fill="#475569">2 on miss</text>
+<rect x="427.2" y="145.4" width="47.6" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="451.0" y="155.4" class="el" fill="#475569">new code</text>
+<rect x="269.4" y="145.4" width="63.2" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="301.0" y="155.4" class="el" fill="#DB2777">click event</text>
+<rect x="347.0" y="132.4" width="58.0" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="376.0" y="142.4" class="el" fill="#475569">paste body</text>
+</svg><div class="legend"><span class="lg"><i style="background:#EEF2F7;border-color:#64748B"></i>Client</span><span class="lg"><i style="background:#E0F2FE;border-color:#0284C7"></i>Edge / LB / gateway</span><span class="lg"><i style="background:#EDE9FE;border-color:#7C3AED"></i>Service</span><span class="lg"><i style="background:#FEF3C7;border-color:#D97706"></i>Cache</span><span class="lg"><i style="background:#DCFCE7;border-color:#16A34A"></i>Database / store</span><span class="lg"><i style="background:#FCE7F3;border-color:#DB2777"></i>Queue / stream</span><span class="lg"><i style="background:#F1F5F9;border-color:#94A3B8"></i>External</span><span class="lg"><b style="color:#DB2777">- - &gt;</b> async</span></div></div>
+  </div>
+  
+  <div class="bottom">
+    <div class="col flows"><h2>Flows to remember</h2><div class="flow"><b>Shorten (write)</b><ol><li>Validate URL; check if it exists already.</li><li>Get unique ID (KGS or Snowflake); encode Base62.</li><li>Store code -> URL (+ expiry, owner).</li><li>Return short URL.</li></ol></div><div class="flow"><b>Redirect (read)</b><ol><li>GET /{code}; check cache, then DB.</li><li>Return 301 (browser caches; less load) or 302 (each click counted).</li><li>Send a click event to analytics (async).</li></ol></div></div>
+    <div class="col notes"><h2>Key notes</h2><ul><li>62^7 is about 3.5 trillion codes.</li><li>Hash + collision check (Bloom filter) vs Base62 of ID (no collision, predictable).</li><li>Cache the hot 20% of URLs (LRU).</li><li>Pastebin: put text in blob store; DB keeps only metadata.</li><li>Cleanup job for expired links; rate-limit creation against abuse.</li></ul></div>
+    <div class="col red"><h2>RED &middot; services</h2><div class="hint">Rate · Errors · Duration</div><ul><li>Redirect RPS and create RPS.</li><li>Errors: 404 for unknown codes, 5xx.</li><li>Redirect latency p99 (target < 20 ms).</li></ul></div>
+    <div class="col use"><h2>USE &middot; resources</h2><div class="hint">Utilization · Saturation · Errors</div><ul><li>Cache hit ratio (target > 90%), evictions.</li><li>DB read QPS on misses; storage growth.</li><li>KGS unused key pool size (saturation if low).</li><li>Analytics queue lag.</li></ul></div>
+    <div class="col logs"><h2>Logs &amp; alerts</h2><ul><li>Log code, status, referrer, country (for analytics).</li><li>Alert: KGS key pool < 10%.</li><li>Alert: 404 spike (scraping or bad link).</li><li>Alert: malicious URL reports.</li></ul></div>
+  </div>
+  <footer>System Design Cue Cards &middot; URL Shortener / Pastebin <span>6</span></footer>
+</section><div class="nav"><a class="btn alt" href="03-unique-id-generator.html">&larr; Unique ID Generator</a><a class="btn alt" href="05-web-crawler.html">Web Crawler &rarr;</a></div>
+<div class="foot">Personal study notes. Diagrams and text are simplified for revision; check details before you rely on them. Licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</div>
+</body></html>

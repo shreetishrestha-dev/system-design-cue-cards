@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proximity Service (Yelp / Nearby Places) - System Design Cue Cards</title><link rel="stylesheet" href="../assets/style.css"></head><body>
+<div class="site-head"><a class="brand" href="../index.html">System Design Cue Cards</a><span class="sp"></span>
+<a class="btn alt" href="../guide.html">RED vs USE guide</a><a class="btn" href="../system-design-cue-cards.pdf">Download PDF</a></div>
+
+<section class="page">
+  <header><div class="num">14</div><div><h1>Proximity Service (Yelp / Nearby Places)</h1>
+  <div class="sub">Geohash or quadtree index; read-heavy location-based service (LBS) with replicas and cache.</div></div></header>
+  <div class="top">
+    <div class="diagram"><svg viewBox="0 0 842 201" xmlns="http://www.w3.org/2000/svg" class="dg">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#DB2777"/></marker></defs>
+<polyline points="141.0,108.0 161.0,108.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="291.0,89.3 341.0,74.9" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="291.0,129.4 341.0,145.8" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="471.0,56.2 521.0,56.2" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="471.0,56.2 701.0,56.2" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="471.0,167.2 521.0,167.2" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="651.0,167.2 701.0,167.2" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<polyline points="623.3,79.2 728.7,144.2" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<rect x="14" y="88" width="124" height="40" rx="7" fill="#EEF2F7" stroke="#64748B" stroke-width="1.4"/>
+<text x="76.0" y="112.0" class="nl" fill="#1E293B">Client</text>
+<rect x="164" y="88" width="124" height="40" rx="7" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.4"/>
+<text x="226.0" y="112.0" class="nl" fill="#0C4A6E">LB</text>
+<rect x="344.0" y="36.2" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="406.0" y="54.2" class="nl" fill="#3B0764">LBS</text>
+<text x="406.0" y="66.2" class="nl" fill="#3B0764">(search nearby)</text>
+<rect x="344.0" y="147.20000000000002" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="406.0" y="165.2" class="nl" fill="#3B0764">Business service</text>
+<text x="406.0" y="177.2" class="nl" fill="#3B0764">(CRUD)</text>
+<rect x="524.0" y="36.2" width="124" height="40" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="1.4"/>
+<text x="586.0" y="54.2" class="nl" fill="#78350F">Cache</text>
+<text x="586.0" y="66.2" class="nl" fill="#78350F">geohash -&gt; IDs</text>
+<rect x="704.0" y="36.2" width="124" height="40" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="1.4"/>
+<text x="766.0" y="54.2" class="nl" fill="#78350F">Cache</text>
+<text x="766.0" y="66.2" class="nl" fill="#78350F">business info</text>
+<rect x="524.0" y="147.20000000000002" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="586.0" y="171.2" class="nl" fill="#14532D">Primary DB</text>
+<rect x="704.0" y="147.20000000000002" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="766.0" y="171.2" class="nl" fill="#14532D">Read replicas</text>
+<rect x="297.4" y="75.1" width="37.2" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="316.0" y="85.1" class="el" fill="#475569">search</text>
+<rect x="302.6" y="130.6" width="26.8" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="316.0" y="140.6" class="el" fill="#475569">edit</text>
+<rect x="649.6" y="147.2" width="52.8" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="676.0" y="157.2" class="el" fill="#DB2777">replicate</text>
+<rect x="662.6" y="104.7" width="26.8" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="676.0" y="114.7" class="el" fill="#475569">miss</text>
+</svg><div class="legend"><span class="lg"><i style="background:#EEF2F7;border-color:#64748B"></i>Client</span><span class="lg"><i style="background:#E0F2FE;border-color:#0284C7"></i>Edge / LB / gateway</span><span class="lg"><i style="background:#EDE9FE;border-color:#7C3AED"></i>Service</span><span class="lg"><i style="background:#FEF3C7;border-color:#D97706"></i>Cache</span><span class="lg"><i style="background:#DCFCE7;border-color:#16A34A"></i>Database / store</span><span class="lg"><i style="background:#FCE7F3;border-color:#DB2777"></i>Queue / stream</span><span class="lg"><i style="background:#F1F5F9;border-color:#94A3B8"></i>External</span><span class="lg"><b style="color:#DB2777">- - &gt;</b> async</span></div></div>
+  </div>
+  
+  <div class="bottom">
+    <div class="col flows"><h2>Flows to remember</h2><div class="flow"><b>Search nearby</b><ol><li>Get lat/long + radius.</li><li>Map radius to geohash precision.</li><li>Read IDs for own cell + 8 neighbours.</li><li>Load details; compute distance; sort; return.</li></ol></div><div class="flow"><b>Update business</b><ol><li>Write to primary DB.</li><li>Changes show next day (or refresh cache).</li></ol></div></div>
+    <div class="col notes"><h2>Key notes</h2><ul><li>Geohash: prefix match = near; check neighbours for border cases.</li><li>Quadtree: in memory; splits dense areas (good for uneven density).</li><li>Google S2: good for geofences.</li><li>Reads >> writes: replicas + cache.</li><li>Multi-region for low latency and data rules.</li></ul></div>
+    <div class="col red"><h2>RED &middot; services</h2><div class="hint">Rate · Errors · Duration</div><ul><li>Search QPS; business-edit QPS.</li><li>Errors; empty results.</li><li>Search latency p99.</li></ul></div>
+    <div class="col use"><h2>USE &middot; resources</h2><div class="hint">Utilization · Saturation · Errors</div><ul><li>Cache hit ratio; memory.</li><li>Replica lag (stale business data).</li><li>DB CPU on geo queries.</li></ul></div>
+    <div class="col logs"><h2>Logs &amp; alerts</h2><ul><li>Log geohash precision, result count, latency.</li><li>Alert: replica lag > threshold.</li><li>Business: search to click, click to call.</li></ul></div>
+  </div>
+  <footer>System Design Cue Cards &middot; Proximity Service (Yelp / Nearby Places) <span>16</span></footer>
+</section><div class="nav"><a class="btn alt" href="13-search-twitter-search-full-text.html">&larr; Search (Twitter Search / Full-text)</a><a class="btn alt" href="15-ride-hailing-uber.html">Ride Hailing (Uber) &rarr;</a></div>
+<div class="foot">Personal study notes. Diagrams and text are simplified for revision; check details before you rely on them. Licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</div>
+</body></html>

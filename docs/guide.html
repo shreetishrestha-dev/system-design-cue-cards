@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RED vs USE guide</title><link rel="stylesheet" href="assets/style.css"></head><body>
+<div class="site-head"><a class="brand" href="index.html">System Design Cue Cards</a><span class="sp"></span>
+<a class="btn alt" href="guide.html">RED vs USE guide</a><a class="btn" href="system-design-cue-cards.pdf">Download PDF</a></div>
+<section class="page">  <h1>How to read a card + RED vs USE</h1>
+  <div class="sub">Learn this page once. Each card only lists what is special for that system.</div>
+  <div class="bottom" style="flex:0 0 auto;margin-top:10px">
+    <div class="col red"><h2>RED &middot; for each service / endpoint</h2>
+      <ul><li><b>Rate</b>: requests per second (QPS / RPS) for each endpoint.</li><li><b>Errors</b>: failed requests per second, or error % (4xx vs 5xx).</li><li><b>Duration</b>: latency distribution. Track p50, p95, p99, not the average.</li><li>Use RED for <b>request-driven</b> things: APIs, gateways, workers that handle jobs.</li><li>RED tells you: <b>are the users happy?</b></li></ul></div>
+    <div class="col use"><h2>USE &middot; for each resource</h2>
+      <ul><li><b>Utilization</b>: % of time or capacity in use (CPU %, disk %, connections in use).</li><li><b>Saturation</b>: work that waits (queue length, consumer lag, thread-pool queue, swap).</li><li><b>Errors</b>: resource error events (disk I/O errors, OOM kills, dropped packets, replication errors).</li><li>Use USE for <b>resources</b>: CPU, memory, disk, network, DB, cache, queue, connection pools.</li><li>USE tells you: <b>why are they unhappy?</b></li></ul></div>
+    <div class="col logs"><h2>Logs, traces, alerts</h2>
+      <ul><li>Logs: structured JSON. Always include <code>trace_id</code>, <code>user_id</code>, <code>request_id</code>, latency, status.</li><li>Traces: follow one request across all services (OpenTelemetry).</li><li>Alert on SLO burn (symptoms) first. Use USE alerts to find the cause.</li><li>Do not log secrets, tokens, card numbers or full personal data.</li></ul></div>
+  </div>
+  <div class="bottom" style="flex:0 0 auto;margin-top:8px">
+    <div class="col notes"><h2>Baseline for every system (not repeated on each card)</h2>
+      <ul><li>Load balancer: RPS, 5xx, p99, healthy host count.</li><li>Hosts: CPU, memory, disk, network, GC pauses.</li><li>DB: QPS, slow queries, connections in use, replication lag, lock waits.</li><li>Cache: hit ratio, evictions, memory %, p99 GET latency.</li><li>Queue: produce/consume rate, consumer lag, DLQ size.</li><li>Deploys: mark each deploy on dashboards; compare error rate before and after.</li></ul></div>
+    <div class="col notes"><h2>Diagram legend</h2><div class="legend" style="font-size:9px;gap:12px"><span class="lg"><i style="background:#EEF2F7;border-color:#64748B"></i>Client</span><span class="lg"><i style="background:#E0F2FE;border-color:#0284C7"></i>Edge / LB / gateway</span><span class="lg"><i style="background:#EDE9FE;border-color:#7C3AED"></i>Service</span><span class="lg"><i style="background:#FEF3C7;border-color:#D97706"></i>Cache</span><span class="lg"><i style="background:#DCFCE7;border-color:#16A34A"></i>Database / store</span><span class="lg"><i style="background:#FCE7F3;border-color:#DB2777"></i>Queue / stream</span><span class="lg"><i style="background:#F1F5F9;border-color:#94A3B8"></i>External</span><span class="lg"><b style="color:#DB2777">- - &gt;</b> async</span></div>
+      <ul><li>Solid arrow: synchronous call.</li><li>Dashed pink arrow: asynchronous (queue, event, push).</li><li>The diagrams show the final design. Draw the simple version first in an interview, then evolve it.</li></ul></div>
+    <div class="col notes"><h2>Recall method</h2>
+      <ul><li>1. Say the one-line idea (the subtitle).</li><li>2. Draw the diagram from left to right.</li><li>3. Walk the main flow. 4. Say 2 trade-offs.</li><li>5. Say 3 metrics: one RED, one USE, one business metric.</li></ul></div>
+  </div>
+</section>
+<div class="foot">Personal study notes. Diagrams and text are simplified for revision; check details before you rely on them. Licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</div>
+</body></html>

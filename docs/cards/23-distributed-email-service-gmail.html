@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distributed Email Service (Gmail) - System Design Cue Cards</title><link rel="stylesheet" href="../assets/style.css"></head><body>
+<div class="site-head"><a class="brand" href="../index.html">System Design Cue Cards</a><span class="sp"></span>
+<a class="btn alt" href="../guide.html">RED vs USE guide</a><a class="btn" href="../system-design-cue-cards.pdf">Download PDF</a></div>
+
+<section class="page">
+  <header><div class="num">23</div><div><h1>Distributed Email Service (Gmail)</h1>
+  <div class="sub">SMTP in/out + web servers + metadata DB partitioned by user + blob attachments + search index.</div></div></header>
+  <div class="top">
+    <div class="diagram"><svg viewBox="0 0 887 246" xmlns="http://www.w3.org/2000/svg" class="dg">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#DB2777"/></marker></defs>
+<polyline points="141.0,78.4 191.0,78.4" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="321.0,62.4 371.0,50.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="321.0,97.1 371.0,111.5" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="501.0,34.0 566.0,34.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="482.6,57.0 584.4,107.2" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="696.0,34.0 746.0,34.0" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<polyline points="412.7,57.0 279.3,188.6" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<polyline points="321.0,211.6 371.0,211.6" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="501.0,211.6 566.0,211.6" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="681.9,188.6 760.1,153.2" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<polyline points="768.0,107.2 674.0,57.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="584.4,57.0 482.6,107.2" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<rect x="14" y="58.4" width="124" height="40" rx="7" fill="#EEF2F7" stroke="#64748B" stroke-width="1.4"/>
+<text x="76.0" y="82.4" class="nl" fill="#1E293B">Webmail client</text>
+<rect x="194.0" y="58.4" width="124" height="40" rx="7" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.4"/>
+<text x="256.0" y="82.4" class="nl" fill="#0C4A6E">LB</text>
+<rect x="374.0" y="14" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="436.0" y="32.0" class="nl" fill="#3B0764">Web servers</text>
+<text x="436.0" y="44.0" class="nl" fill="#3B0764">(HTTP)</text>
+<rect x="374.0" y="110.2" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="436.0" y="128.2" class="nl" fill="#3B0764">Real-time servers</text>
+<text x="436.0" y="140.2" class="nl" fill="#3B0764">(WebSocket)</text>
+<rect x="569.0" y="14" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="631.0" y="32.0" class="nl" fill="#14532D">Metadata DB</text>
+<text x="631.0" y="44.0" class="nl" fill="#14532D">(by user_id)</text>
+<rect x="569.0" y="110.2" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="631.0" y="128.2" class="nl" fill="#14532D">Attachments</text>
+<text x="631.0" y="140.2" class="nl" fill="#14532D">(S3)</text>
+<rect x="749.0" y="14" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="811.0" y="32.0" class="nl" fill="#14532D">Search store</text>
+<text x="811.0" y="44.0" class="nl" fill="#14532D">(Elasticsearch)</text>
+<rect x="194.0" y="191.6" width="124" height="40" rx="2" fill="#FCE7F3" stroke="#DB2777" stroke-width="1.4"/>
+<line x1="314.0" y1="195.6" x2="314.0" y2="227.6" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<line x1="310.0" y1="195.6" x2="310.0" y2="227.6" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<text x="256.0" y="215.6" class="nl" fill="#831843">Outgoing queue</text>
+<rect x="374.0" y="191.6" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="436.0" y="209.6" class="nl" fill="#3B0764">SMTP workers</text>
+<text x="436.0" y="221.6" class="nl" fill="#3B0764">(spam, virus)</text>
+<rect x="569.0" y="191.6" width="124" height="40" rx="7" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.4"/>
+<text x="631.0" y="209.6" class="nl" fill="#334155">Other mail</text>
+<text x="631.0" y="221.6" class="nl" fill="#334155">servers</text>
+<rect x="749.0" y="110.2" width="124" height="40" rx="2" fill="#FCE7F3" stroke="#DB2777" stroke-width="1.4"/>
+<line x1="869.0" y1="114.2" x2="869.0" y2="146.2" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<line x1="865.0" y1="114.2" x2="865.0" y2="146.2" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<text x="811.0" y="134.2" class="nl" fill="#831843">Incoming queue</text>
+<rect x="705.0" y="27.0" width="32.0" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="721.0" y="37.0" class="el" fill="#DB2777">index</text>
+<rect x="332.6" y="115.8" width="26.8" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="346.0" y="125.8" class="el" fill="#DB2777">send</text>
+<rect x="520.1" y="204.6" width="26.8" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="533.5" y="214.6" class="el" fill="#475569">SMTP</text>
+<rect x="699.8" y="163.9" width="42.4" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="721.0" y="173.9" class="el" fill="#DB2777">receive</text>
+<rect x="705.0" y="75.1" width="32.0" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="721.0" y="85.1" class="el" fill="#475569">store</text>
+<rect x="509.7" y="75.1" width="47.6" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="533.5" y="85.1" class="el" fill="#DB2777">new mail</text>
+</svg><div class="legend"><span class="lg"><i style="background:#EEF2F7;border-color:#64748B"></i>Client</span><span class="lg"><i style="background:#E0F2FE;border-color:#0284C7"></i>Edge / LB / gateway</span><span class="lg"><i style="background:#EDE9FE;border-color:#7C3AED"></i>Service</span><span class="lg"><i style="background:#FEF3C7;border-color:#D97706"></i>Cache</span><span class="lg"><i style="background:#DCFCE7;border-color:#16A34A"></i>Database / store</span><span class="lg"><i style="background:#FCE7F3;border-color:#DB2777"></i>Queue / stream</span><span class="lg"><i style="background:#F1F5F9;border-color:#94A3B8"></i>External</span><span class="lg"><b style="color:#DB2777">- - &gt;</b> async</span></div></div>
+  </div>
+  
+  <div class="bottom">
+    <div class="col flows"><h2>Flows to remember</h2><div class="flow"><b>Send</b><ol><li>Web server checks size/limits; stores in Sent.</li><li>Outgoing queue; SMTP worker checks spam/virus; sends.</li><li>Failed: retry; bounce after limit.</li></ol></div><div class="flow"><b>Receive</b><ol><li>SMTP in: check SPF/DKIM/spam.</li><li>Store attachment in S3; metadata in DB.</li><li>Push to online client via WebSocket; index for search.</li></ol></div></div>
+    <div class="col notes"><h2>Key notes</h2><ul><li>Partition metadata by user ID (all mail of one user together).</li><li>Wide-column store (Bigtable/Cassandra) fits mail folders.</li><li>Search in a separate store; updated async.</li><li>Deliverability: SPF, DKIM, DMARC, IP reputation.</li></ul></div>
+    <div class="col red"><h2>RED &middot; services</h2><div class="hint">Rate · Errors · Duration</div><ul><li>Mails sent/received per s.</li><li>Errors: bounces, SMTP failures.</li><li>Send-to-inbox latency p99.</li></ul></div>
+    <div class="col use"><h2>USE &middot; resources</h2><div class="hint">Utilization · Saturation · Errors</div><ul><li>Outgoing/incoming queue depth.</li><li>Storage per user; total growth.</li><li>Search index lag.</li><li>WebSocket connections.</li></ul></div>
+    <div class="col logs"><h2>Logs &amp; alerts</h2><ul><li>Log message ID, size, SMTP codes (no body).</li><li>Alert: bounce rate > 2%.</li><li>Alert: spam complaint spike.</li><li>Alert: queue age > 10 min.</li></ul></div>
+  </div>
+  <footer>System Design Cue Cards &middot; Distributed Email Service (Gmail) <span>25</span></footer>
+</section><div class="nav"><a class="btn alt" href="22-hotel-reservation-system.html">&larr; Hotel Reservation System</a><a class="btn alt" href="24-s3-like-object-storage.html">S3-like Object Storage &rarr;</a></div>
+<div class="foot">Personal study notes. Diagrams and text are simplified for revision; check details before you rely on them. Licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</div>
+</body></html>

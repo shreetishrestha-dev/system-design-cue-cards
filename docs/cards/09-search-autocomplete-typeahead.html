@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search Autocomplete / Typeahead - System Design Cue Cards</title><link rel="stylesheet" href="../assets/style.css"></head><body>
+<div class="site-head"><a class="brand" href="../index.html">System Design Cue Cards</a><span class="sp"></span>
+<a class="btn alt" href="../guide.html">RED vs USE guide</a><a class="btn" href="../system-design-cue-cards.pdf">Download PDF</a></div>
+
+<section class="page">
+  <header><div class="num">09</div><div><h1>Search Autocomplete / Typeahead</h1>
+  <div class="sub">Trie with top-k at each node, built offline from query logs; served from memory + browser cache.</div></div></header>
+  <div class="top">
+    <div class="diagram"><svg viewBox="0 0 752 201" xmlns="http://www.w3.org/2000/svg" class="dg">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#DB2777"/></marker></defs>
+<polyline points="141.0,34.0 161.0,34.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="291.0,34.0 311.0,34.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="441.0,34.0 461.0,34.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="591.0,34.0 611.0,34.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="76.0,57.0 76.0,144.2" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<polyline points="141.0,167.2 206.0,167.2" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="336.0,167.2 401.0,167.2" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="531.0,167.2 596.0,167.2" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="663.6,144.2 673.4,57.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<rect x="14" y="14" width="124" height="40" rx="7" fill="#EEF2F7" stroke="#64748B" stroke-width="1.4"/>
+<text x="76.0" y="32.0" class="nl" fill="#1E293B">Client</text>
+<text x="76.0" y="44.0" class="nl" fill="#1E293B">(debounce)</text>
+<rect x="164" y="14" width="124" height="40" rx="7" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.4"/>
+<text x="226.0" y="38.0" class="nl" fill="#0C4A6E">LB</text>
+<rect x="314" y="14" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="376.0" y="38.0" class="nl" fill="#3B0764">Query service</text>
+<rect x="464" y="14" width="124" height="40" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="1.4"/>
+<text x="526.0" y="32.0" class="nl" fill="#78350F">Trie cache</text>
+<text x="526.0" y="44.0" class="nl" fill="#78350F">(memory)</text>
+<rect x="614" y="14" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="676.0" y="32.0" class="nl" fill="#14532D">Trie DB</text>
+<text x="676.0" y="44.0" class="nl" fill="#14532D">(snapshot)</text>
+<rect x="14" y="147.20000000000002" width="124" height="40" rx="2" fill="#FCE7F3" stroke="#DB2777" stroke-width="1.4"/>
+<line x1="134" y1="151.20000000000002" x2="134" y2="183.20000000000002" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<line x1="130" y1="151.20000000000002" x2="130" y2="183.20000000000002" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<text x="76.0" y="171.2" class="nl" fill="#831843">Analytics logs</text>
+<rect x="209.0" y="147.20000000000002" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="271.0" y="165.2" class="nl" fill="#3B0764">Aggregators</text>
+<text x="271.0" y="177.2" class="nl" fill="#3B0764">(weekly)</text>
+<rect x="404.0" y="147.20000000000002" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="466.0" y="165.2" class="nl" fill="#14532D">Aggregated</text>
+<text x="466.0" y="177.2" class="nl" fill="#14532D">data</text>
+<rect x="599.0" y="147.20000000000002" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="661.0" y="165.2" class="nl" fill="#3B0764">Workers</text>
+<text x="661.0" y="177.2" class="nl" fill="#3B0764">(build trie)</text>
+<rect x="132.4" y="14.0" width="37.2" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="151.0" y="24.0" class="el" fill="#475569">prefix</text>
+<rect x="435.0" y="14.0" width="32.0" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="451.0" y="24.0" class="el" fill="#475569">top-k</text>
+<rect x="587.6" y="14.0" width="26.8" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="601.0" y="24.0" class="el" fill="#475569">miss</text>
+<rect x="60.0" y="93.6" width="32.0" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="76.0" y="103.6" class="el" fill="#DB2777">query</text>
+<rect x="644.7" y="93.6" width="47.6" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="668.5" y="103.6" class="el" fill="#475569">new trie</text>
+</svg><div class="legend"><span class="lg"><i style="background:#EEF2F7;border-color:#64748B"></i>Client</span><span class="lg"><i style="background:#E0F2FE;border-color:#0284C7"></i>Edge / LB / gateway</span><span class="lg"><i style="background:#EDE9FE;border-color:#7C3AED"></i>Service</span><span class="lg"><i style="background:#FEF3C7;border-color:#D97706"></i>Cache</span><span class="lg"><i style="background:#DCFCE7;border-color:#16A34A"></i>Database / store</span><span class="lg"><i style="background:#FCE7F3;border-color:#DB2777"></i>Queue / stream</span><span class="lg"><i style="background:#F1F5F9;border-color:#94A3B8"></i>External</span><span class="lg"><b style="color:#DB2777">- - &gt;</b> async</span></div></div>
+  </div>
+  
+  <div class="bottom">
+    <div class="col flows"><h2>Flows to remember</h2><div class="flow"><b>Query</b><ol><li>User types; client waits about 100 ms (debounce).</li><li>Query service reads top-k for prefix from trie cache.</li><li>Return 5 suggestions; browser caches results (about 1 h).</li></ol></div><div class="flow"><b>Build</b><ol><li>Log all queries.</li><li>Aggregate frequency per query (weekly or daily).</li><li>Workers build a new trie; swap it in.</li></ol></div></div>
+    <div class="col notes"><h2>Key notes</h2><ul><li>Store top-k at each node: lookup is O(prefix length).</li><li>Limit prefix length (for example 50 chars).</li><li>Shard by first letters, balanced by real traffic.</li><li>Filter hate/violent words before return.</li><li>Real-time trending needs a stream path (extra).</li></ul></div>
+    <div class="col red"><h2>RED &middot; services</h2><div class="hint">Rate · Errors · Duration</div><ul><li>Suggest RPS.</li><li>Errors and empty-result rate.</li><li>Latency p99 (target < 100 ms).</li></ul></div>
+    <div class="col use"><h2>USE &middot; resources</h2><div class="hint">Utilization · Saturation · Errors</div><ul><li>Trie cache memory %.</li><li>Shard imbalance (QPS for each shard).</li><li>Build job duration and lag (age of trie).</li><li>Log pipeline lag.</li></ul></div>
+    <div class="col logs"><h2>Logs &amp; alerts</h2><ul><li>Log prefix length, chosen suggestion, position clicked.</li><li>Alert: trie age > 2 build cycles.</li><li>Business: suggestion click-through rate.</li></ul></div>
+  </div>
+  <footer>System Design Cue Cards &middot; Search Autocomplete / Typeahead <span>11</span></footer>
+</section><div class="nav"><a class="btn alt" href="08-chat-system-whatsapp-messenger.html">&larr; Chat System (WhatsApp / Messenger)</a><a class="btn alt" href="10-video-platform-youtube-netflix.html">Video Platform (YouTube / Netflix) &rarr;</a></div>
+<div class="foot">Personal study notes. Diagrams and text are simplified for revision; check details before you rely on them. Licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</div>
+</body></html>

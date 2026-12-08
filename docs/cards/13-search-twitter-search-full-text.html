@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search (Twitter Search / Full-text) - System Design Cue Cards</title><link rel="stylesheet" href="../assets/style.css"></head><body>
+<div class="site-head"><a class="brand" href="../index.html">System Design Cue Cards</a><span class="sp"></span>
+<a class="btn alt" href="../guide.html">RED vs USE guide</a><a class="btn" href="../system-design-cue-cards.pdf">Download PDF</a></div>
+
+<section class="page">
+  <header><div class="num">13</div><div><h1>Search (Twitter Search / Full-text)</h1>
+  <div class="sub">Inverted index (word -&gt; doc IDs) sharded by doc ID; aggregator merges and ranks.</div></div></header>
+  <div class="top">
+    <div class="diagram"><svg viewBox="0 0 737 231" xmlns="http://www.w3.org/2000/svg" class="dg">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#DB2777"/></marker></defs>
+<polyline points="141.0,71.0 206.0,71.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="336.0,58.7 401.0,46.3" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="336.0,83.3 401.0,95.7" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="336.0,71.0 596.0,71.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="141.0,196.8 206.0,196.8" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<polyline points="336.0,196.8 401.0,196.8" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="466.0,173.8 466.0,131.0" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<rect x="14" y="51.0" width="124" height="40" rx="7" fill="#EEF2F7" stroke="#64748B" stroke-width="1.4"/>
+<text x="76.0" y="75.0" class="nl" fill="#1E293B">Client</text>
+<rect x="209.0" y="51.0" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="271.0" y="69.0" class="nl" fill="#3B0764">Aggregator</text>
+<text x="271.0" y="81.0" class="nl" fill="#3B0764">(rank, merge)</text>
+<rect x="404.0" y="14" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="466.0" y="38.0" class="nl" fill="#14532D">Index shard 1</text>
+<rect x="404.0" y="88" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="466.0" y="112.0" class="nl" fill="#14532D">Index shard 2</text>
+<rect x="14" y="176.8" width="124" height="40" rx="7" fill="#EEF2F7" stroke="#64748B" stroke-width="1.4"/>
+<text x="76.0" y="200.8" class="nl" fill="#1E293B">Tweets / docs</text>
+<rect x="209.0" y="176.8" width="124" height="40" rx="2" fill="#FCE7F3" stroke="#DB2777" stroke-width="1.4"/>
+<line x1="329.0" y1="180.8" x2="329.0" y2="212.8" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<line x1="325.0" y1="180.8" x2="325.0" y2="212.8" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<text x="271.0" y="194.8" class="nl" fill="#831843">Index queue</text>
+<text x="271.0" y="206.8" class="nl" fill="#831843">(Kafka / CDC)</text>
+<rect x="404.0" y="176.8" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="466.0" y="194.8" class="nl" fill="#3B0764">Indexer</text>
+<text x="466.0" y="206.8" class="nl" fill="#3B0764">(tokenize)</text>
+<rect x="599.0" y="51.0" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="661.0" y="69.0" class="nl" fill="#14532D">Doc store</text>
+<text x="661.0" y="81.0" class="nl" fill="#14532D">(full objects)</text>
+<rect x="157.5" y="64.0" width="32.0" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="173.5" y="74.0" class="el" fill="#475569">query</text>
+<rect x="444.8" y="64.0" width="42.4" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="466.0" y="74.0" class="el" fill="#475569">hydrate</text>
+<rect x="447.4" y="132.4" width="37.2" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="466.0" y="142.4" class="el" fill="#DB2777">update</text>
+</svg><div class="legend"><span class="lg"><i style="background:#EEF2F7;border-color:#64748B"></i>Client</span><span class="lg"><i style="background:#E0F2FE;border-color:#0284C7"></i>Edge / LB / gateway</span><span class="lg"><i style="background:#EDE9FE;border-color:#7C3AED"></i>Service</span><span class="lg"><i style="background:#FEF3C7;border-color:#D97706"></i>Cache</span><span class="lg"><i style="background:#DCFCE7;border-color:#16A34A"></i>Database / store</span><span class="lg"><i style="background:#FCE7F3;border-color:#DB2777"></i>Queue / stream</span><span class="lg"><i style="background:#F1F5F9;border-color:#94A3B8"></i>External</span><span class="lg"><b style="color:#DB2777">- - &gt;</b> async</span></div></div>
+  </div>
+  
+  <div class="bottom">
+    <div class="col flows"><h2>Flows to remember</h2><div class="flow"><b>Index</b><ol><li>New doc goes to queue.</li><li>Tokenize, normalize, remove stop words, stem.</li><li>Add doc ID to posting list for each term (near real time).</li></ol></div><div class="flow"><b>Search</b><ol><li>Aggregator sends query to all shards.</li><li>Each shard returns top-k with scores.</li><li>Merge, rank (BM25 + freshness + popularity), hydrate.</li></ol></div></div>
+    <div class="col notes"><h2>Key notes</h2><ul><li>Shard by word = hot words; shard by doc ID = every query hits all shards (common choice).</li><li>Replicas for each shard: read scale + failover.</li><li>Rebuild index from doc store if a shard is lost.</li><li>Cache popular queries.</li></ul></div>
+    <div class="col red"><h2>RED &middot; services</h2><div class="hint">Rate · Errors · Duration</div><ul><li>Search QPS.</li><li>Errors, partial results (shard timeout).</li><li>Search latency p99.</li><li>Index freshness: doc created to searchable.</li></ul></div>
+    <div class="col use"><h2>USE &middot; resources</h2><div class="hint">Utilization · Saturation · Errors</div><ul><li>Index size and heap per shard.</li><li>Indexing queue lag.</li><li>Shard CPU; slow shard (tail latency).</li><li>Segment merge backlog.</li></ul></div>
+    <div class="col logs"><h2>Logs &amp; alerts</h2><ul><li>Log query, result count, latency (no personal data).</li><li>Alert: zero-result rate spike.</li><li>Alert: index lag > 1 min.</li><li>Business: click-through on results.</li></ul></div>
+  </div>
+  <footer>System Design Cue Cards &middot; Search (Twitter Search / Full-text) <span>15</span></footer>
+</section><div class="nav"><a class="btn alt" href="12-photo-sharing-instagram.html">&larr; Photo Sharing (Instagram)</a><a class="btn alt" href="14-proximity-service-yelp-nearby-places.html">Proximity Service (Yelp / Nearby Places) &rarr;</a></div>
+<div class="foot">Personal study notes. Diagrams and text are simplified for revision; check details before you rely on them. Licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</div>
+</body></html>

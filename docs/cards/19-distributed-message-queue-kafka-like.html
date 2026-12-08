@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distributed Message Queue (Kafka-like) - System Design Cue Cards</title><link rel="stylesheet" href="../assets/style.css"></head><body>
+<div class="site-head"><a class="brand" href="../index.html">System Design Cue Cards</a><span class="sp"></span>
+<a class="btn alt" href="../guide.html">RED vs USE guide</a><a class="btn" href="../system-design-cue-cards.pdf">Download PDF</a></div>
+
+<section class="page">
+  <header><div class="num">19</div><div><h1>Distributed Message Queue (Kafka-like)</h1>
+  <div class="sub">Topics split into partitions; append-only segment files; replicas with ISR; consumer groups pull by offset.</div></div></header>
+  <div class="top">
+    <div class="diagram"><svg viewBox="0 0 782 275" xmlns="http://www.w3.org/2000/svg" class="dg">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#DB2777"/></marker></defs>
+<polyline points="141.0,85.1 221.0,56.9" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="141.0,130.9 221.0,159.1" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="286.0,57.0 286.0,85.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="351.0,34.0 431.0,34.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="431.0,85.1 351.0,56.9" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="431.0,130.9 351.0,159.1" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="561.0,108.0 641.0,108.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="431.0,222.9 351.0,200.3" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="496.0,218.2 496.0,131.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<rect x="14" y="88" width="124" height="40" rx="7" fill="#EEF2F7" stroke="#64748B" stroke-width="1.4"/>
+<text x="76.0" y="106.0" class="nl" fill="#1E293B">Producers</text>
+<text x="76.0" y="118.0" class="nl" fill="#1E293B">(batch, buffer)</text>
+<rect x="224.0" y="14" width="124" height="40" rx="2" fill="#FCE7F3" stroke="#DB2777" stroke-width="1.4"/>
+<line x1="344.0" y1="18" x2="344.0" y2="50" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<line x1="340.0" y1="18" x2="340.0" y2="50" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<text x="286.0" y="32.0" class="nl" fill="#831843">Broker 1</text>
+<text x="286.0" y="44.0" class="nl" fill="#831843">leader P0</text>
+<rect x="224.0" y="88" width="124" height="40" rx="2" fill="#FCE7F3" stroke="#DB2777" stroke-width="1.4"/>
+<line x1="344.0" y1="92" x2="344.0" y2="124" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<line x1="340.0" y1="92" x2="340.0" y2="124" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<text x="286.0" y="106.0" class="nl" fill="#831843">Broker 2</text>
+<text x="286.0" y="118.0" class="nl" fill="#831843">follower P0</text>
+<rect x="224.0" y="162" width="124" height="40" rx="2" fill="#FCE7F3" stroke="#DB2777" stroke-width="1.4"/>
+<line x1="344.0" y1="166" x2="344.0" y2="198" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<line x1="340.0" y1="166" x2="340.0" y2="198" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<text x="286.0" y="180.0" class="nl" fill="#831843">Broker 3</text>
+<text x="286.0" y="192.0" class="nl" fill="#831843">leader P1</text>
+<rect x="434.0" y="221.2" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="496.0" y="239.2" class="nl" fill="#3B0764">Coordination</text>
+<text x="496.0" y="251.2" class="nl" fill="#3B0764">(ZK / KRaft)</text>
+<rect x="434.0" y="88" width="124" height="40" rx="7" fill="#EEF2F7" stroke="#64748B" stroke-width="1.4"/>
+<text x="496.0" y="106.0" class="nl" fill="#1E293B">Consumer group</text>
+<text x="496.0" y="118.0" class="nl" fill="#1E293B">(pull)</text>
+<rect x="644.0" y="88" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="706.0" y="112.0" class="nl" fill="#14532D">Offsets store</text>
+<rect x="434.0" y="14" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="496.0" y="32.0" class="nl" fill="#14532D">Segment files</text>
+<text x="496.0" y="44.0" class="nl" fill="#14532D">(append-only)</text>
+<rect x="159.8" y="64.0" width="42.4" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="181.0" y="74.0" class="el" fill="#475569">produce</text>
+<rect x="259.6" y="51.0" width="52.8" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="286.0" y="61.0" class="el" fill="#475569">replicate</text>
+<rect x="375.0" y="64.0" width="32.0" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="391.0" y="74.0" class="el" fill="#475569">fetch</text>
+<rect x="582.4" y="101.0" width="37.2" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="601.0" y="111.0" class="el" fill="#475569">commit</text>
+<rect x="367.2" y="204.6" width="47.6" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="391.0" y="214.6" class="el" fill="#475569">metadata</text>
+<rect x="469.6" y="167.6" width="52.8" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="496.0" y="177.6" class="el" fill="#475569">rebalance</text>
+</svg><div class="legend"><span class="lg"><i style="background:#EEF2F7;border-color:#64748B"></i>Client</span><span class="lg"><i style="background:#E0F2FE;border-color:#0284C7"></i>Edge / LB / gateway</span><span class="lg"><i style="background:#EDE9FE;border-color:#7C3AED"></i>Service</span><span class="lg"><i style="background:#FEF3C7;border-color:#D97706"></i>Cache</span><span class="lg"><i style="background:#DCFCE7;border-color:#16A34A"></i>Database / store</span><span class="lg"><i style="background:#FCE7F3;border-color:#DB2777"></i>Queue / stream</span><span class="lg"><i style="background:#F1F5F9;border-color:#94A3B8"></i>External</span><span class="lg"><b style="color:#DB2777">- - &gt;</b> async</span></div></div>
+  </div>
+  
+  <div class="bottom">
+    <div class="col flows"><h2>Flows to remember</h2><div class="flow"><b>Produce</b><ol><li>Producer picks partition by key hash.</li><li>Sends batch to partition leader.</li><li>Leader appends; followers copy.</li><li>Ack by setting: 0, 1 (leader), all (all ISR).</li></ol></div><div class="flow"><b>Consume</b><ol><li>Group coordinator assigns partitions to consumers.</li><li>Consumer pulls from offset; processes; commits offset.</li><li>Commit before process = at-most-once; after = at-least-once.</li></ol></div></div>
+    <div class="col notes"><h2>Key notes</h2><ul><li>Order only inside a partition.</li><li>Fast: sequential disk I/O, batching, zero-copy, page cache.</li><li>Retention by time/size; consumers can replay.</li><li>Exactly-once: idempotent producer + transactions.</li><li>Partition count limits parallelism of a group.</li></ul></div>
+    <div class="col red"><h2>RED &middot; services</h2><div class="hint">Rate · Errors · Duration</div><ul><li>Produce and fetch requests/s.</li><li>Produce errors; under-replicated requests.</li><li>Produce latency p99 (acks=all).</li></ul></div>
+    <div class="col use"><h2>USE &middot; resources</h2><div class="hint">Utilization · Saturation · Errors</div><ul><li>Consumer lag per group (main saturation signal).</li><li>Disk usage per broker; network in/out.</li><li>Under-replicated partitions; ISR shrinks.</li><li>Request handler idle %.</li></ul></div>
+    <div class="col logs"><h2>Logs &amp; alerts</h2><ul><li>Log leader elections, ISR changes, rebalances.</li><li>Alert: under-replicated partitions > 0.</li><li>Alert: consumer lag growing for 10 min.</li><li>Alert: offline partitions > 0.</li></ul></div>
+  </div>
+  <footer>System Design Cue Cards &middot; Distributed Message Queue (Kafka-like) <span>21</span></footer>
+</section><div class="nav"><a class="btn alt" href="18-maps-navigation-google-maps.html">&larr; Maps &amp; Navigation (Google Maps)</a><a class="btn alt" href="20-metrics-monitoring-alerting.html">Metrics Monitoring &amp; Alerting &rarr;</a></div>
+<div class="foot">Personal study notes. Diagrams and text are simplified for revision; check details before you rely on them. Licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</div>
+</body></html>
