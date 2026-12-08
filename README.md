@@ -1,6 +1,6 @@
 # System Design Cue Cards
 
-One-page revision cards for 29 common system design problems. Each card has:
+One-page revision cards for 30 common system design problems. Each card has:
 
 - the final architecture diagram
 - the flows to remember
@@ -22,7 +22,7 @@ src/
   build.py            Builds the website and the PDF
   data1.py            Cards 1-14
   data2.py            Cards 15-28
-  data3.py            Card 29
+  data3.py            Cards 29-30
 ```
 
 ## Publish with GitHub Pages

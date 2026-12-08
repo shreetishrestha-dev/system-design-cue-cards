@@ -33,4 +33,46 @@ use=["Gateway: open connections, send-buffer backpressure, dropped clients.", "C
 logs=["Audit: user, doc, op ID, permission decision, time.", "Track revoke-to-enforce time (must be <= cache TTL).",
       "Alert: ACK sent without persist (must be 0).", "Alert: doc ownership flapping or rerouting storm.",
       "Alert: replica checksum mismatch after anti-entropy."]),
+
+# 30 --------------------------------------------------------------
+dict(title="Food Delivery (DoorDash / Swiggy)",
+tag="Order state machine + outbox to Kafka; restaurant accepts, dispatch offers to the nearest free driver with a TTL lock; live tracking over WebSockets.",
+pitch="Customers browse menus (cached, read-heavy) and place an order with an idempotency key. The Order service owns a state machine "
+      "(PLACED, ACCEPTED, PREPARING, READY, PICKED_UP, DELIVERED, CANCELLED) and writes the state change and an outbox row in one Postgres "
+      "transaction; a relay publishes the event to Kafka. The restaurant accepts or rejects in its portal. On ACCEPTED, dispatch searches Redis GEO "
+      "for nearby free drivers and offers the order to one at a time with a 30 s TTL lock; decline or timeout moves to the next driver. Drivers stream GPS "
+      "every 5-10 s over WebSockets into Redis GEO; the customer's tracking socket gets the assigned driver's position. Orders and assignment are strong; "
+      "search, menus and map position are eventual.",
+nodes={"cust": (0, 0.3, "Customer app", "client"), "rest": (0, 1.4, "Restaurant\nportal", "client"), "drv": (0, 2.6, "Driver app", "client"),
+       "gw": (1.2, 0.85, "LB + API GW\n(auth, limits)", "edge"), "ws": (1.2, 2.6, "WebSocket GW\n(live tracking)", "edge"),
+       "menu": (2.4, 0, "Restaurant +\nmenu service", "svc"), "ord": (2.4, 1.2, "Order service\n(state machine)", "svc"),
+       "loc": (2.4, 2.6, "Location\nservice", "svc"), "menudb": (3.6, 0, "Menu DB\n+ Redis cache", "db"),
+       "pg": (3.6, 1.2, "Orders DB\n(+ outbox)", "db"), "geo": (3.6, 2.6, "Redis GEO\n(driver pos, TTL)", "cache"),
+       "notif": (4.8, 0, "Notification\n(push / SMS)", "svc"), "k": (4.8, 1.2, "Kafka\n(order events)", "queue"),
+       "disp": (4.8, 2.0, "Dispatch\n(offer + lock)", "svc")},
+edges=[("cust", "gw", "browse, order", "b"), ("rest", "gw", "accept / ready", "b"), ("drv", "ws", "GPS 5-10 s", "b"),
+       ("ws", "cust", "driver position", "a"), ("gw", "menu", "search"), ("gw", "ord", "place (idem key)"), ("menu", "menudb"),
+       ("ord", "pg", "state + outbox"), ("pg", "k", "relay", "a"), ("k", "notif", "", "a"), ("k", "disp", "ACCEPTED", "a"),
+       ("disp", "geo", "nearby free"), ("disp", "ord", "assign (CAS)"), ("disp", "ws", "offer, 30 s TTL", "a"),
+       ("ws", "loc", "", "b"), ("loc", "geo", "update")],
+flows=[("Place order", ["Cart + idempotency key; one txn writes order (PLACED) + outbox row.",
+        "Restaurant accepts (with prep time) or rejects."]),
+       ("Assign driver", ["Nearby free drivers from Redis GEO.",
+        "Lock driver (SET NX, 30 s); offer over WebSocket.",
+        "Accept: set driver_id only if NULL. Decline / timeout: next driver."]),
+       ("Deliver + track", ["READY, PICKED_UP, DELIVERED; each emits an event.",
+        "Only the active order's customer gets driver GPS."])],
+notes=["100k orders/day = ~1.2/s; plan 10x at meal peaks. GPS pings are the bigger write load.",
+       "Transitions are conditional updates (WHERE status = expected).",
+       "Outbox, not dual writes; consumers dedupe by event ID.",
+       "One offer per driver (TTL lock); one driver per order (CAS).",
+       "Latest position in Redis only (TTL = offline); never in the orders DB.",
+       "Small scale: PostGIS is enough; geohash / H3 sharding later."],
+red=["Orders placed/s; restaurant accept rate.", "Errors: failed placements, rejected orders, no driver found.",
+     "Place-order latency p99; time to assign driver p95.", "GPS updates/s; tracking push latency p99."],
+use=["Postgres connections, write latency, replica lag.", "Kafka consumer lag (dispatch, notification); outbox backlog.",
+     "WebSocket connections per gateway node.", "Redis GEO memory; free drivers per zone at peak."],
+logs=["Log each state change: order ID, actor, old/new state.", "Alert: order stuck in a state (PLACED > 5 min).",
+      "Alert: outbox relay lag > 30 s.", "Alert: driver on two orders (must be 0).",
+      "Business: delivery time, cancel rate by reason."]),
 ]

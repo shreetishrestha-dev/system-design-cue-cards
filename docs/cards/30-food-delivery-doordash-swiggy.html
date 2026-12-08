@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food Delivery (DoorDash / Swiggy) - System Design Cue Cards</title><link rel="stylesheet" href="../assets/style.css"></head><body>
+<div class="site-head"><a class="brand" href="../index.html">System Design Cue Cards</a><span class="sp"></span>
+<a class="btn alt" href="../guide.html">RED vs USE guide</a><a class="btn" href="../system-design-cue-cards.pdf">Download PDF</a></div>
+
+<section class="page">
+  <header><div class="num">30</div><div><h1>Food Delivery (DoorDash / Swiggy)</h1>
+  <div class="sub">Order state machine + outbox to Kafka; restaurant accepts, dispatch offers to the nearest free driver with a TTL lock; live tracking over WebSockets.</div></div></header>
+  <div class="top" style="height:74mm">
+    <div class="diagram"><svg viewBox="0 0 872 260" xmlns="http://www.w3.org/2000/svg" class="dg">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#DB2777"/></marker></defs>
+<polyline points="141.0,70.9 191.0,82.2" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<polyline points="141.0,122.9 191.0,111.6" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<polyline points="141.0,226.4 191.0,226.4" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<polyline points="231.7,203.4 100.3,79.2" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<polyline points="321.0,74.2 371.0,56.7" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="321.0,106.3 371.0,113.4" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="501.0,34.0 551.0,34.0" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="501.0,122.8 551.0,122.8" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="681.0,122.8 731.0,122.8" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<polyline points="796.0,99.8 796.0,57.0" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<polyline points="796.0,145.8 796.0,159.0" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<polyline points="731.0,198.0 681.0,210.4" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="731.0,182.0 436.0,182.0 436.0,145.8" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<polyline points="731.0,182.0 256.0,182.0 256.0,203.4" fill="none" stroke="#DB2777" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#ara)"/>
+<polyline points="321.0,226.4 371.0,226.4" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<polyline points="501.0,226.4 551.0,226.4" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#ar)"/>
+<rect x="14" y="36.2" width="124" height="40" rx="7" fill="#EEF2F7" stroke="#64748B" stroke-width="1.4"/>
+<text x="76.0" y="60.2" class="nl" fill="#1E293B">Customer app</text>
+<rect x="14" y="117.6" width="124" height="40" rx="7" fill="#EEF2F7" stroke="#64748B" stroke-width="1.4"/>
+<text x="76.0" y="135.6" class="nl" fill="#1E293B">Restaurant</text>
+<text x="76.0" y="147.6" class="nl" fill="#1E293B">portal</text>
+<rect x="14" y="206.4" width="124" height="40" rx="7" fill="#EEF2F7" stroke="#64748B" stroke-width="1.4"/>
+<text x="76.0" y="230.4" class="nl" fill="#1E293B">Driver app</text>
+<rect x="194.0" y="76.9" width="124" height="40" rx="7" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.4"/>
+<text x="256.0" y="94.9" class="nl" fill="#0C4A6E">LB + API GW</text>
+<text x="256.0" y="106.9" class="nl" fill="#0C4A6E">(auth, limits)</text>
+<rect x="194.0" y="206.4" width="124" height="40" rx="7" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.4"/>
+<text x="256.0" y="224.4" class="nl" fill="#0C4A6E">WebSocket GW</text>
+<text x="256.0" y="236.4" class="nl" fill="#0C4A6E">(live tracking)</text>
+<rect x="374.0" y="14" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="436.0" y="32.0" class="nl" fill="#3B0764">Restaurant +</text>
+<text x="436.0" y="44.0" class="nl" fill="#3B0764">menu service</text>
+<rect x="374.0" y="102.8" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="436.0" y="120.8" class="nl" fill="#3B0764">Order service</text>
+<text x="436.0" y="132.8" class="nl" fill="#3B0764">(state machine)</text>
+<rect x="374.0" y="206.4" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="436.0" y="224.4" class="nl" fill="#3B0764">Location</text>
+<text x="436.0" y="236.4" class="nl" fill="#3B0764">service</text>
+<rect x="554.0" y="14" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="616.0" y="32.0" class="nl" fill="#14532D">Menu DB</text>
+<text x="616.0" y="44.0" class="nl" fill="#14532D">+ Redis cache</text>
+<rect x="554.0" y="102.8" width="124" height="40" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+<text x="616.0" y="120.8" class="nl" fill="#14532D">Orders DB</text>
+<text x="616.0" y="132.8" class="nl" fill="#14532D">(+ outbox)</text>
+<rect x="554.0" y="206.4" width="124" height="40" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="1.4"/>
+<text x="616.0" y="224.4" class="nl" fill="#78350F">Redis GEO</text>
+<text x="616.0" y="236.4" class="nl" fill="#78350F">(driver pos, TTL)</text>
+<rect x="734.0" y="14" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="796.0" y="32.0" class="nl" fill="#3B0764">Notification</text>
+<text x="796.0" y="44.0" class="nl" fill="#3B0764">(push / SMS)</text>
+<rect x="734.0" y="102.8" width="124" height="40" rx="2" fill="#FCE7F3" stroke="#DB2777" stroke-width="1.4"/>
+<line x1="854.0" y1="106.8" x2="854.0" y2="138.8" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<line x1="850.0" y1="106.8" x2="850.0" y2="138.8" stroke="#DB2777" stroke-width="1" opacity="0.6"/>
+<text x="796.0" y="120.8" class="nl" fill="#831843">Kafka</text>
+<text x="796.0" y="132.8" class="nl" fill="#831843">(order events)</text>
+<rect x="734.0" y="162.0" width="124" height="40" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="796.0" y="180.0" class="nl" fill="#3B0764">Dispatch</text>
+<text x="796.0" y="192.0" class="nl" fill="#3B0764">(offer + lock)</text>
+<rect x="129.2" y="56.6" width="73.6" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="166.0" y="66.6" class="el" fill="#475569">browse, order</text>
+<rect x="126.6" y="97.2" width="78.8" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="166.0" y="107.2" class="el" fill="#475569">accept / ready</text>
+<rect x="137.0" y="206.4" width="58.0" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="166.0" y="216.4" class="el" fill="#475569">GPS 5-10 s</text>
+<rect x="124.0" y="134.3" width="84.0" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="166.0" y="144.3" class="el" fill="#DB2777">driver position</text>
+<rect x="327.4" y="58.5" width="37.2" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="346.0" y="68.5" class="el" fill="#475569">search</text>
+<rect x="301.4" y="89.8" width="89.2" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="346.0" y="99.8" class="el" fill="#475569">place (idem key)</text>
+<rect x="486.6" y="102.8" width="78.8" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="526.0" y="112.8" class="el" fill="#475569">state + outbox</text>
+<rect x="690.0" y="115.8" width="32.0" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="706.0" y="125.8" class="el" fill="#DB2777">relay</text>
+<rect x="772.2" y="132.4" width="47.6" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="796.0" y="142.4" class="el" fill="#DB2777">ACCEPTED</text>
+<rect x="674.4" y="184.2" width="63.2" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="706.0" y="194.2" class="el" fill="#475569">nearby free</text>
+<rect x="549.3" y="175.0" width="68.4" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="583.5" y="185.0" class="el" fill="#475569">assign (CAS)</text>
+<rect x="451.5" y="175.0" width="84.0" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="493.5" y="185.0" class="el" fill="#DB2777">offer, 30 s TTL</text>
+<rect x="507.4" y="206.4" width="37.2" height="13" rx="3" fill="#fff" opacity="0.92"/><text x="526.0" y="216.4" class="el" fill="#475569">update</text>
+</svg><div class="legend"><span class="lg"><i style="background:#EEF2F7;border-color:#64748B"></i>Client</span><span class="lg"><i style="background:#E0F2FE;border-color:#0284C7"></i>Edge / LB / gateway</span><span class="lg"><i style="background:#EDE9FE;border-color:#7C3AED"></i>Service</span><span class="lg"><i style="background:#FEF3C7;border-color:#D97706"></i>Cache</span><span class="lg"><i style="background:#DCFCE7;border-color:#16A34A"></i>Database / store</span><span class="lg"><i style="background:#FCE7F3;border-color:#DB2777"></i>Queue / stream</span><span class="lg"><i style="background:#F1F5F9;border-color:#94A3B8"></i>External</span><span class="lg"><b style="color:#DB2777">- - &gt;</b> async</span></div></div>
+  </div>
+  <div class="pitch"><b>60-second pitch</b> Customers browse menus (cached, read-heavy) and place an order with an idempotency key. The Order service owns a state machine (PLACED, ACCEPTED, PREPARING, READY, PICKED_UP, DELIVERED, CANCELLED) and writes the state change and an outbox row in one Postgres transaction; a relay publishes the event to Kafka. The restaurant accepts or rejects in its portal. On ACCEPTED, dispatch searches Redis GEO for nearby free drivers and offers the order to one at a time with a 30 s TTL lock; decline or timeout moves to the next driver. Drivers stream GPS every 5-10 s over WebSockets into Redis GEO; the customer&#x27;s tracking socket gets the assigned driver&#x27;s position. Orders and assignment are strong; search, menus and map position are eventual.</div>
+  <div class="bottom">
+    <div class="col flows" style="flex:1.75"><h2>Flows to remember</h2><div class="flow"><b>Place order</b><ol><li>Cart + idempotency key; one txn writes order (PLACED) + outbox row.</li><li>Restaurant accepts (with prep time) or rejects.</li></ol></div><div class="flow"><b>Assign driver</b><ol><li>Nearby free drivers from Redis GEO.</li><li>Lock driver (SET NX, 30 s); offer over WebSocket.</li><li>Accept: set driver_id only if NULL. Decline / timeout: next driver.</li></ol></div><div class="flow"><b>Deliver + track</b><ol><li>READY, PICKED_UP, DELIVERED; each emits an event.</li><li>Only the active order's customer gets driver GPS.</li></ol></div></div>
+    <div class="col notes"><h2>Key notes</h2><ul><li>100k orders/day = ~1.2/s; plan 10x at meal peaks. GPS pings are the bigger write load.</li><li>Transitions are conditional updates (WHERE status = expected).</li><li>Outbox, not dual writes; consumers dedupe by event ID.</li><li>One offer per driver (TTL lock); one driver per order (CAS).</li><li>Latest position in Redis only (TTL = offline); never in the orders DB.</li><li>Small scale: PostGIS is enough; geohash / H3 sharding later.</li></ul></div>
+    <div class="col red"><h2>RED &middot; services</h2><div class="hint">Rate · Errors · Duration</div><ul><li>Orders placed/s; restaurant accept rate.</li><li>Errors: failed placements, rejected orders, no driver found.</li><li>Place-order latency p99; time to assign driver p95.</li><li>GPS updates/s; tracking push latency p99.</li></ul></div>
+    <div class="col use"><h2>USE &middot; resources</h2><div class="hint">Utilization · Saturation · Errors</div><ul><li>Postgres connections, write latency, replica lag.</li><li>Kafka consumer lag (dispatch, notification); outbox backlog.</li><li>WebSocket connections per gateway node.</li><li>Redis GEO memory; free drivers per zone at peak.</li></ul></div>
+    <div class="col logs"><h2>Logs &amp; alerts</h2><ul><li>Log each state change: order ID, actor, old/new state.</li><li>Alert: order stuck in a state (PLACED > 5 min).</li><li>Alert: outbox relay lag > 30 s.</li><li>Alert: driver on two orders (must be 0).</li><li>Business: delivery time, cancel rate by reason.</li></ul></div>
+  </div>
+  <footer>System Design Cue Cards &middot; Food Delivery (DoorDash / Swiggy) <span>32</span></footer>
+</section><div class="nav"><a class="btn alt" href="29-collaborative-editor-google-docs.html">&larr; Collaborative Editor (Google Docs)</a><span></span></div>
+<div class="foot">Personal study notes. Diagrams and text are simplified for revision; check details before you rely on them. Licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</div>
+</body></html>
